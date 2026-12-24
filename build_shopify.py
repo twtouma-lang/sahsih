@@ -12,7 +12,7 @@ import re
 import shutil
 import zipfile
 
-from build import LINES, ROOT, SRC, icon, paths, symbols, words
+from build import LINES, ROOT, SRC, icon, paths, print_class, prints, symbols, words
 
 SHOP = ROOT / "shopify"
 OUT = SHOP / "build"
@@ -28,7 +28,7 @@ ASSETS.mkdir(exist_ok=True)
 # ---- assets: Shopify keeps them in one flat folder
 for folder in ("art", "fonts"):
     for p in (SRC / folder).iterdir():
-        if p.suffix in (".webp", ".woff2"):
+        if p.suffix in (".webp", ".woff2") and not p.stem.endswith("-run"):
             shutil.copy(p, ASSETS / p.name)
 for name in ("pack", "jelly"):
     shutil.copy(SRC / "squeeze" / f"{name}.webp", ASSETS / f"squeeze-{name}.webp")
@@ -72,9 +72,9 @@ def face(family, file, style, weight):
 
 
 rules = [face("Anton", "anton.woff2", "normal", 400), face("Archivo", "archivo.woff2", "normal", "100 900"), face("JetBrains Mono", "mono-italic.woff2", "italic", "100 800")]
-for p in sorted((SRC / "art").glob("*.webp")):
+for p in prints():
     u = f'url("{url(p.name)}")'
-    rules.append(f".a-{p.stem}{{background-image:{u}}}" if p.stem == "foil-shade" else f".a-{p.stem}{{-webkit-mask-image:{u};mask-image:{u}}}")
+    rules.append(f"{print_class(p.stem)}{{background-image:{u}}}" if p.stem == "foil-shade" else f"{print_class(p.stem)}{{-webkit-mask-image:{u};mask-image:{u}}}")
 (snip / "art-styles.liquid").write_text(NOTE + "<style>\n" + "\n".join(rules) + "\n</style>\n")
 
 cases = "".join(
@@ -106,7 +106,7 @@ print(f"{target.name}  {target.stat().st_size / 1e6:.2f} MB, {sum(p.is_file() fo
 
 # ---- products: one per line, six variants each
 CSV = [
-    ("night", "Sahsih Night", "For hangovers.", "Milk thistle, electrolytes and B vitamins in one 15 g jelly stick. Tear, squeeze, carry on. No water needed.", "hangover"),
+    ("night", "Sahsih Night", "For hangovers.", "Milk thistle, electrolytes and B vitamins in one 15 g jelly stick. Tear it, squeeze it, own it. No water needed.", "hangover"),
     ("run", "Sahsih Run", "For runners.", "One 15 g jelly stick that fits a shorts pocket and needs no water. Tear it, squeeze it and keep your pace.", "running"),
     ("hydrate", "Sahsih Hydrate", "Full of electrolytes.", "One 15 g jelly stick for hot days, long flights and hard training. No tablet to dissolve and nothing to mix.", "electrolytes"),
 ]

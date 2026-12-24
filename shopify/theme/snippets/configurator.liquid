@@ -27,14 +27,8 @@
   <h1 class="word" data-word><span class="sr">Sahsih {{ line_key | t }}</span></h1>
 
   <div class="stage" data-stage>
-    <div class="pack under" aria-hidden="true">
-      <div class="ghost cast"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i></div></div>
-      <div class="ghost gap"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i><i class="row" style="--z:-19;--a:4"></i></div></div>
-    </div>
-    <div class="pack">
-      <div class="spin" data-spin></div>
-    </div>
-    <div class="pack over"><div class="lean" data-lean></div></div>
+    <div class="pack"><canvas class="shot" data-shot></canvas></div>
+    <div class="pack over"><div class="lean" data-lean><div class="loose"><i class="cast"></i><i class="gap"></i></div></div></div>
   </div>
 
   {% render 'line-tabs', group: 'hero', active: line %}

@@ -119,7 +119,7 @@ function start() {
   const off = new AbortController(), on = (el, type, fn, how) => el.addEventListener(type, fn, { ...how, signal: off.signal });
   const watchers = [], watch = (fn, how, ...els) => { const o = new IntersectionObserver(fn, how); els.forEach((el) => o.observe(el)); watchers.push(o); return o; };
   const hero = $('#hero'), word = $('[data-word]'), panel = $('[data-panel]'), how = $('[data-how]');
-  const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]'), turners = stage ? $$('.spin', stage) : [];
+  const shot = $('[data-shot]'), lean = $('[data-lean]'), stage = $('[data-stage]');
   const vis = { hero: !!hero, buy: false, how: false }; let settle;
   if (panel) order.size = panel.dataset.size === 'set' ? 'set' : 'box';
 
@@ -142,7 +142,7 @@ function start() {
       const say = (key, words) => { const el = $(`[data-swap="${key}"] > span`); if (el && el.textContent !== words) el.textContent = words; };
       const { name } = flavourOf(flavour); $('[data-swap="name"]').toggleAttribute('data-long', name.length > 7);
       say('name', name); say('desc', lineOf(line).desc);
-      setWord(); paintPack(); turnTo(); renderPanel();
+      setWord(); rest(); paintPack(); renderPanel();
     }
     renderLine();
     $$('[data-sci-art]').forEach((cut) => {
@@ -236,11 +236,10 @@ function start() {
   /* ---- drag to turn the box, swipe far enough to change flavour ---- */
   let drag = null;
   if (hero) {
-    buildBox();
-    let sized; const size = new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }); size.observe(spin); watchers.push(size);
+    let sized; const size = new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }); size.observe(shot); watchers.push(size);
     on(stage, 'pointerdown', (e) => { if (e.button) return; drag = { x: e.clientX, dx: 0 }; stage.setPointerCapture(e.pointerId); stage.classList.add('dragging'); });
     on(stage, 'pointermove', (e) => { if (!drag) return; drag.dx = e.clientX - drag.x; if (!calm.matches) turnTo(drag.dx * .45); });
-    const drop = () => { if (!drag) return; const { dx } = drag; drag = null; stage.classList.remove('dragging'); if (Math.abs(dx) > 56) step(dx < 0 ? -1 : 1); else turnTo(); };
+    const drop = () => { if (!drag) return; const { dx } = drag; drag = null; stage.classList.remove('dragging'); if (Math.abs(dx) > 56) step(dx < 0 ? -1 : 1); else turnTo(0, 700); };
     on(stage, 'pointerup', drop); on(stage, 'pointercancel', drop);
     on(hero, 'keydown', (e) => { if (e.target.matches('input')) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); });
   }
@@ -298,7 +297,7 @@ function start() {
     press.ready(line, flavour).then(async () => { paintPack(); if (!navigator.connection?.saveData) for (const f of FLAVOURS) await press.ready(line, f.id); });
     if (!calm.matches && !opened) {
       $$('svg path', word).forEach((p, i) => p.animate([{ transform: along(-730) }, { transform: 'none' }], { duration: 700, delay: 120 + i * 45, easing: OUT, fill: 'backwards' }));
-      turners.forEach((t) => t.animate([{ transform: `translateY(110vh) rotateX(-3deg) rotateY(${REST - 200}deg)` }, { transform: `translateY(0) ${angle()}` }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }));
+      shot.animate([{ transform: 'translateY(110vh)' }, { transform: 'none' }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }); turn = 44; turnTo(0, 1000, 300);
       lean.firstElementChild.animate([{ transform: 'translateY(107%)' }, { transform: 'none' }], { duration: 640, delay: 820, easing: OUT, fill: 'backwards' });
     }
   }

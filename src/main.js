@@ -14,7 +14,7 @@ const TBC = 'Full ingredients and allergen statement to be confirmed before laun
 const LINES = [
   { id: 'night', name: 'Night', flavour: 'berry', pack: ['Hangover', 'jelly', 'sticks'],
     desc: 'For hangovers. Milk thistle, electrolytes and B\u00a0vitamins in one 15\u00a0g jelly stick.',
-    lane: 'For hangovers.', laneText: 'Take it on the way out, or first thing in the morning.',
+    lane: 'For hangovers.', gives: 'Milk thistle, electrolytes and B\u00a0vitamins.', take: 'On the way out, or first thing in the morning.',
     when: 'On the way out, between rounds or the morning after.',
     title: 'Three jobs, one stick.', intro: 'A big night costs you fluids, salts and B\u00a0vitamins, and gives your liver extra work. Night is built around that.',
     facts: [
@@ -24,7 +24,7 @@ const LINES = [
     ] },
   { id: 'run', name: 'Run', flavour: 'citrus', pack: ['Running', 'jelly', 'sticks'],
     desc: 'For runners. One 15\u00a0g jelly stick that fits a shorts pocket and needs no water.',
-    lane: 'For runners.', laneText: 'Tear it, squeeze it and keep your pace.',
+    lane: 'For runners.', gives: 'A flat stick that fits a shorts pocket. No water, nothing to mix.', take: 'Before you set off, on the move or at the finish.',
     when: 'Before you set off, on the move or at the finish.',
     title: 'Made for runners.', intro: 'Most of a run happens a long way from a kitchen. Run is made to be taken on the move.',
     facts: [
@@ -34,7 +34,7 @@ const LINES = [
     ] },
   { id: 'hydrate', name: 'Hydrate', flavour: 'watermelon', pack: ['Electrolyte', 'jelly', 'sticks'],
     desc: 'Full of electrolytes. One 15\u00a0g jelly stick for hot days, long flights and hard training.',
-    lane: 'Full of electrolytes.', laneText: 'For hot days, long flights and hard training.',
+    lane: 'Full of electrolytes.', gives: 'The salts you lose when you sweat, such as sodium and potassium.', take: 'On hot days, on long flights and after hard training.',
     when: 'At your desk, on the beach or halfway through a flight.',
     title: 'Full of electrolytes.', intro: 'Sweat takes salts as well as water. Hydrate puts the salts first.',
     facts: [
@@ -112,15 +112,12 @@ $('[data-thumbs]').innerHTML = FLAVOURS.map((f) =>
 $('[data-ticker]').innerHTML = [...LINES, ...LINES, ...LINES, ...LINES].map((l) => `<svg viewBox="0 0 ${1531 + WORDS[l.id].w} 695"><use href="#c-${l.id}"/></svg>`).join('');
 
 $('[data-lanes]').innerHTML = LINES.map((l) => `
-  <article class="lane" data-line="${l.id}" data-f="${l.flavour}"><div class="lane-in">
-    <i class="lane-art art a-${l.flavour}-${l.id}" aria-hidden="true"></i>
-    <div class="lane-pack" aria-hidden="true">${box(l.id, l.flavour)}</div>
-    <div class="lane-copy">
-      <h3 aria-label="Sahsih ${l.name}"><svg viewBox="0 0 ${WORDS[l.id].w} 695" style="--ar:${WORDS[l.id].w / 695}"><use href="#w-${l.id}"/></svg></h3>
-      <p><strong>${l.lane}</strong> ${l.laneText}</p>
-      <button class="btn" type="button" data-choose="${l.id}"><span>Choose ${l.name}</span></button>
-    </div>
-  </div></article>`).join('');
+  <article class="lane" data-line="${l.id}" data-f="${l.flavour}">
+    <h3 aria-label="Sahsih ${l.name}"><svg viewBox="0 0 ${WORDS[l.id].w} 695" style="--ar:${WORDS[l.id].w / 695}"><use href="#w-${l.id}"/></svg></h3>
+    <p class="lane-lead">${l.lane}</p>
+    <dl><div><dt>What you get</dt><dd>${l.gives}</dd></div><div><dt>When to take it</dt><dd>${l.take}</dd></div></dl>
+    <button class="btn" type="button" data-choose="${l.id}"><span>Choose ${l.name}</span></button>
+  </article>`).join('');
 
 $('[data-mark]').innerHTML = `<svg viewBox="0 0 1561 695">${WORDS.sahsih.d.map((d, i) => `<path class="base" d="${d}"/>`).join('')}${WORDS.sahsih.d.map((d, i) => `<path class="fill" data-f="${FLAVOURS[i % 5].id}" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
 
@@ -221,7 +218,7 @@ const press = (() => {
   const turned = (x, id, cx, cy, len, tall) => { x.save(); x.translate(cx, cy); x.rotate(-Math.PI / 2); word(x, id, -len / 2, -tall / 2, len, tall); x.restore(); };
   function print(x, name, colour, l, t, w, h, k, cover) {   // one-colour artwork: the picture is only a mask
     if (!has(name)) return;
-    const i = art.get(name), s = (cover ? Math.max : Math.min)(w / i.naturalWidth, h / i.naturalHeight), [c, y] = sheet(w, h, k);
+    const i = art.get(name), s = (cover ? Math.max : Math.min)(w / i.naturalWidth, h / i.naturalHeight), [c, y] = sheet(w, h, k); y.imageSmoothingQuality = 'high';
     y.drawImage(i, (w - i.naturalWidth * s) / 2, (h - i.naturalHeight * s) / 2, i.naturalWidth * s, i.naturalHeight * s);
     y.globalCompositeOperation = 'source-in'; y.fillStyle = css(colour); y.fillRect(0, 0, w, h); x.drawImage(c, l, t, w, h);
   }
@@ -265,12 +262,12 @@ const press = (() => {
     x.beginPath(); x.moveTo(3.4, 0); x.lineTo(4.6, 0); x.lineTo(4.6, 9); x.bezierCurveTo(5, 15, 8, 20, 8, 34); x.lineTo(8, 70); x.lineTo(0, 70); x.lineTo(0, 34); x.bezierCurveTo(0, 20, 3, 15, 3.4, 9); x.fill();
     const deep = x.createLinearGradient(0, 14, 0, 52); deep.addColorStop(0, css(c.ink, 0)); deep.addColorStop(1, css(c.ink, .5)); x.globalCompositeOperation = 'source-atop'; x.fillStyle = deep; x.fillRect(0, 0, 8, 70); return out;
   }
-  const five = (c) => [c, copy(c), copy(c), copy(c), copy(c)];
-  const parts = { face, flank, edge: (...a) => five(edge(...a)), stick: (l, f, k) => stick(l, f, k * 332 / 380), pair: (...a) => five(pair(...a)) };
+  /* everything is printed larger than it is shown, because turning a picture softens it a little */
+  const over = (part, more) => (l, f, k) => part(l, f, k * more), parts = { face: over(face, 1.4), flank: over(flank, 1.4), pair: over(pair, 1.4), edge: over(edge, 1.4), stick: over(stick, 1.2) };
   function get(part, l, f, k) {
     const key = `${part} ${l} ${f} ${k}`; let made = shop.get(key); shop.delete(key);
     if (!made) made = parts[part](l, f, k);
-    if (has(`${f}-${l}`, `${f}-stick`, 'foil-shade', 'foil-shape')) { shop.set(key, made); if (shop.size > 40) shop.delete(shop.keys().next().value); }
+    if (has(`${f}-${l}`, `${f}-stick`, 'foil-shade', 'foil-shape')) { shop.set(key, made); if (shop.size > 35) shop.delete(shop.keys().next().value); }
     return made;
   }
   const later = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 1200 }) : (fn) => setTimeout(fn, 120);
@@ -279,39 +276,72 @@ const press = (() => {
     jobs.length = 0;
     Promise.all(list.map(([l, f]) => ready(l, f))).then(() => { list.forEach(([l, f]) => Object.keys(parts).forEach((p) => jobs.push([p, l, f, k]))); if (!idle) idle = later(work); });
   }
-  const copy = (c) => { const [o, x] = sheet(c.width, c.height, 1); x.drawImage(c, 0, 0); return o; };
-  return { load, ink, mix, css, has, ready, label, stick, copy, get, ahead };
+  return { load, ink, mix, css, has, ready, label, stick, get, ahead };
 })();
 /* @end */
 
 /* ---- hero: the box and the loose stick ---- */
-const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]');
-const turners = $$('.spin', stage);         // the box, plus the flat shapes behind it that make its shadow
+const shot = $('[data-shot]'), lean = $('[data-lean]'), stage = $('[data-stage]');
 /* @shared box */
-const REST = -29, ROWS = [4, 3, 2, 1, 0], rowAt = (row) => `--z:${19 - row * 9.5};--a:${row}`;
-const turnTo = (extra) => turners.forEach((t) => { t.style.transform = angle(extra); });
-function buildBox() {
-  spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
-  ${[0, 1].map((back) => ROWS.map((row) => `<div class="slot" data-back="${back}" style="${rowAt(row)};--turn:${back * 180}deg"></div>`).join('')).join('')}
-  ${[0, 1].map((end) => `<div class="edge e${end}">${ROWS.map((row) => `<i style="${rowAt(row)}"></i>`).join('')}</div>`).join('')}
-  <div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div>`;
-  lean.innerHTML = '<div class="loose"><i class="cast"></i><i class="gap"></i></div>';
+/* One canvas, every side projected here. With 3D transforms browsers may flatten the box while a colour sweeps across it, and then its back shows through, mirrored.
+   Units are the same as in the CSS: the front is 100 x 280, the box 50 deep, and 0,0,0 is its middle. */
+const REST = -29, PITCH = -11, EYE = { x: 22, y: -26, z: 900 }, ROWS = [4, 3, 2, 1, 0], SHOT = { x: -30, y: -88, w: 148, h: 396 };       // SHOT is the part of the scene the canvas shows, see .shot
+let look = null, turn = 0, turning = 0;       // what is printed on the box, and how far it is turned away from its resting view
+function drawBox() {
+  if (!look) return;
+  const { k, face, flank, pair, edge, wall, lip, cast, shift } = look, x = shot.getContext('2d');
+  const rad = Math.PI / 180, ca = Math.cos((REST + turn) * rad), sa = Math.sin((REST + turn) * rad), cb = Math.cos(PITCH * rad), sb = Math.sin(PITCH * rad);
+  const at = (px, py, pz) => {
+    const h = px * ca + pz * sa, d = pz * ca - px * sa, v = py * cb - d * sb, s = EYE.z / (EYE.z - py * sb - d * cb);
+    return [(50 + EYE.x + (h - EYE.x) * s - SHOT.x) * k, (140 + EYE.y + (v - EYE.y) * s - SHOT.y) * k];
+  };
+  /* one flat side: starts at o, u runs along its top edge and v down its left one. Sides that face away are left out. */
+  function side(ink, o, u, v, nx = 1, ny = 1, grow = 0) {
+    const p = (s, t) => at(o[0] + u[0] * s + v[0] * t, o[1] + u[1] * s + v[1] * t, o[2] + u[2] * s + v[2] * t), a = p(0, 0), b = p(1, 0), c = p(0, 1);
+    if ((b[0] - a[0]) * (c[1] - a[1]) <= (b[1] - a[1]) * (c[0] - a[0])) return;
+    if (typeof ink === 'string') {
+      x.setTransform(1, 0, 0, 1, grow && shift[0], grow && shift[1]); x.beginPath(); [a, b, p(1, 1), c].forEach((q) => x.lineTo(...q)); x.closePath(); x.fillStyle = ink; x.fill();
+      if (grow) { x.strokeStyle = ink; x.lineWidth = grow; x.stroke(); }
+      return;
+    }
+    const W = ink.width, H = ink.height, cx = (i) => Math.round(W * i / nx), cy = (i) => Math.round(H * i / ny);       // a print is laid on in small tiles, so it follows the perspective
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const l = cx(i), t = cy(j), w = cx(i + 1) - l, h = cy(j + 1) - t, q = p(l / W, t / H), r = p((l + w) / W, t / H), m = p(l / W, (t + h) / H), n = p((l + w) / W, (t + h) / H);
+      const ux = (r[0] - q[0] + n[0] - m[0]) / 2, uy = (r[1] - q[1] + n[1] - m[1]) / 2, vx = (m[0] - q[0] + n[0] - r[0]) / 2, vy = (m[1] - q[1] + n[1] - r[1]) / 2;
+      const mx = (q[0] + r[0] + m[0] + n[0]) / 4, my = (q[1] + r[1] + m[1] + n[1]) / 4, ow = w + (i < nx - 1 ? 2 : 0), oh = h + (j < ny - 1 ? 2 : 0);       // tiles overlap a little, so no seam shows
+      x.setTransform(ux / w, uy / w, vx / h, vy / h, mx - (ux + vx) / 2, my - (uy + vy) / 2); x.drawImage(ink, l, t, ow, oh, 0, 0, ow, oh);
+    }
+  }
+  const top = (row) => -162 - 11.5 * row, deep = (row) => 19 - row * 9.5, rows = ca > 0 ? ROWS : [...ROWS].reverse();       // far rows first
+  const sides = (f, s, ...how) => { side(f, [-50, -140, 25], [100, 0, 0], [0, 280, 0], 6, 10, ...how); side(f, [50, -140, -25], [-100, 0, 0], [0, 280, 0], 6, 10, ...how); side(s, [50, -140, 25], [0, 0, -50], [0, 280, 0], 3, 10, ...how); side(s, [-50, -140, -25], [0, 0, 50], [0, 280, 0], 3, 10, ...how); };
+  const sticks = (p, e, tall, ...how) => rows.forEach((r) => {
+    const y = top(r), z = deep(r); side(p, [-46.6, y, z], [93.3, 0, 0], [0, tall || 88.2, 0], 4, 2, ...how); side(p, [46.7, y, z], [-93.3, 0, 0], [0, tall || 88.2, 0], 4, 2, ...how);
+    side(e, [46.7, y, z + 4], [0, 0, -8], [0, tall || 70, 0], 1, 2, ...how); side(e, [-46.7, y, z - 4], [0, 0, 8], [0, tall || 70, 0], 1, 2, ...how);
+  });
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, shot.width, shot.height);
+  sides(cast, cast, 1); sticks(cast, cast, 88, 1);                          // the hard shadow
+  for (const [ink, tall] of [[wall, 80], [lip, 1.4]]) {                     // the inside of the box
+    side(ink, [-50, -140, -24.8], [100, 0, 0], [0, tall, 0]); side(ink, [50, -140, 24.8], [-100, 0, 0], [0, tall, 0]); side(ink, [-49.8, -140, 25], [0, 0, -50], [0, tall, 0]); side(ink, [49.8, -140, -25], [0, 0, 50], [0, tall, 0]);
+  }
+  sticks(pair, edge); sides(face, flank);
 }
-const angle = (extra = 0) => `rotateX(-11deg) rotateY(${REST + extra}deg)`;
-const unitPx = () => spin && parseFloat(getComputedStyle(spin).width) / 100 * Math.min(devicePixelRatio, 2.5);
-function paint(el, c) { el.replaceChildren(c); el.dataset.f = flavour; el.dataset.print = `${line}-${flavour}`; }
-function paintSide(side, k, as = (c) => c) {
-  const put = (el, part, i) => { const c = press.get(part, line, flavour, k); paint(el, as(i === undefined ? c : c[i])); };
-  put($(`.face.f${side}`, spin), 'face'); put($(`.face.s${side}`, spin), 'flank');
-  $$(`.slot[data-back="${side}"]`, spin).forEach((s, i) => put(s, 'pair', i)); $$(`.e${side} i`, spin).forEach((s, i) => put(s, 'edge', i));
+/* no time given: with the next frame, as while dragging. Otherwise it swings there and settles. */
+function turnTo(to = 0, ms = 0, wait = 0) {
+  cancelAnimationFrame(turning); const from = turn; let t0;
+  turning = requestAnimationFrame(function tick(t) {
+    t0 ??= t + wait; const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1;
+    turn = from + (to - from) * (1 - (1 - p) ** 4); drawBox(); if (p < 1) turning = requestAnimationFrame(tick);
+  });
 }
+const rest = () => { cancelAnimationFrame(turning); turn = 0; };
+const unitPx = () => shot && parseFloat(getComputedStyle(shot).width) / SHOT.w * Math.min(devicePixelRatio, 3);
 function paintPack() {
   const k = unitPx(); if (!k) return;
-  paintSide(0, k); paintSide(1, k, press.copy);
-  $$('.wall', spin).forEach((s) => { s.dataset.f = flavour; });
-  const loose = lean.firstElementChild; loose.dataset.print = `${line}-${flavour}`;
-  $('canvas', loose)?.remove(); loose.append(press.get('stick', line, flavour, k));
-  const l = line, f = flavour, art = [`${f}-${l}`, `${f}-stick`, 'foil-shade', 'foil-shape'];
+  const l = line, f = flavour, art = [`${f}-${l}`, `${f}-stick`, 'foil-shade', 'foil-shape'], { stock, ink } = press.ink(f), { mix, css } = press, get = (part) => press.get(part, l, f, k), px = k * SHOT.w / parseFloat(getComputedStyle(shot).width);
+  look = { k, shift: [-13 * px, 7 * px], cast: getComputedStyle(shot).color, wall: css(mix(stock, ink, .4)), lip: css(mix(stock, [255, 255, 255], .64)), face: get('face'), flank: get('flank'), pair: get('pair'), edge: get('edge') };
+  const w = Math.round(SHOT.w * k), h = Math.round(SHOT.h * k); if (shot.width !== w || shot.height !== h) { shot.width = w; shot.height = h; }
+  drawBox(); shot.dataset.print = `${l}-${f}`;
+  const loose = $('.loose', lean); loose.dataset.print = `${l}-${f}`; $('canvas', loose)?.remove(); loose.append(get('stick'));
   if (!press.has(...art)) press.ready(l, f).then(() => { if (l === line && f === flavour && press.has(...art)) paintPack(); });   // the picture arrived late
 }
 function printAhead() {          // the next and previous flavour, and this flavour in the other two lines
@@ -320,8 +350,7 @@ function printAhead() {          // the next and previous flavour, and this flav
   press.ahead([[line, at(1)], [line, at(-1)], ...LINES.filter((l) => l.id !== line).map((l) => [l.id, flavour])], unitPx());
 }
 /* @end */
-buildBox();
-let sized; new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }).observe(spin);
+let sized; new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }).observe(shot);
 
 /* puts the whole page in step with the chosen line and flavour */
 function paintPage() {
@@ -332,7 +361,7 @@ function paintPage() {
   const say = (key, text) => { const el = $(`[data-swap="${key}"] > span`); if (el.textContent !== text) el.textContent = text; };
   const { name } = flavourOf(flavour); $('[data-swap="name"]').toggleAttribute('data-long', name.length > 7);
   say('name', name); say('desc', lineOf(line).desc);
-  setWord(); paintPack(); turnTo(); renderLine(); renderPanel();
+  setWord(); rest(); paintPack(); renderLine(); renderPanel();
   const cut = $('[data-sci-art]'), old = cut.lastElementChild; $$('i', cut).slice(0, -1).forEach((n) => n.remove());
   cut.insertAdjacentHTML('beforeend', `<i class="sci-art art a-${flavour}-${line}"></i>`);
   if (!root.classList.contains('glide')) old?.remove();
@@ -499,7 +528,7 @@ stage.addEventListener('pointermove', (e) => {
 function endDrag() {
   if (!drag) return;
   const { dx } = drag; drag = null; stage.classList.remove('dragging');
-  if (Math.abs(dx) > 56) step(dx < 0 ? -1 : 1); else turnTo();
+  if (Math.abs(dx) > 56) step(dx < 0 ? -1 : 1); else turnTo(0, 700);
 }
 stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
@@ -523,7 +552,7 @@ const SQ = { n: 48,
   jelly: { src: '{{data:squeeze/jelly.webp}}', w: 256, h: 316, cols: 8, scale: 4, x: -6.5, v: -48 } };
 const demo = (() => {
   const view = $('[data-demo] canvas'), ctx = view.getContext('2d');
-  const FIELD = { x: -52, v: -66, w: 156, h: 340 }, PPU = 4;      // the part of the scene the canvas shows
+  const FIELD = { x: -52, v: -66, w: 156, h: 340 }, PPU = 5;      // the part of the scene the canvas shows
   const CUE = { land: 620, tear: 820, off: 1260, gone: 1800, press: 1900, rest: 3800, go: 4800, end: 5350 };   // milliseconds
   const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const clamp = (n) => Math.min(1, Math.max(0, n)), ease = (n) => n * n * (3 - 2 * n), part = (t, a, b) => clamp((t - a) / (b - a));
@@ -563,7 +592,7 @@ const demo = (() => {
   const swing = (v, s) => -2.6 * s * smooth(150, 267, v) ** 2;
   function drawBody(i) {
     if (i === lastBody) return; lastBody = i;
-    const s = i / (SQ.n - 1), P = SQ.pack, sx = (i % P.cols) * P.w, sy = Math.floor(i / P.cols) * P.h, H = body.height, row = 4;
+    const s = i / (SQ.n - 1), P = SQ.pack, sx = (i % P.cols) * P.w, sy = Math.floor(i / P.cols) * P.h, H = body.height, row = 3;
     bx.globalCompositeOperation = 'source-over'; bx.fillRect(0, 0, body.width, H);
     for (let y = 0; y < H; y += row) { const v = P.v + y / PPU, w = halfWidth(v, s); bx.drawImage(print, 0, v * PPU, print.width, row, (28 + swing(v, s) - w) * PPU, y, 2 * w * PPU, row); }
     bx.globalCompositeOperation = 'hard-light'; bx.drawImage(film, sx, sy, P.w, P.h, 0, 0, body.width, H);
@@ -667,6 +696,6 @@ setTimeout(printAhead, 2200);
 press.ready(line, flavour).then(async () => { paintPack(); for (const l of [line, ...LINES.map((x) => x.id)]) for (const f of FLAVOURS) await press.ready(l, f.id); });   // have every print at hand before it is needed
 if (!calm.matches) {
   $$('svg path', word).forEach((p, i) => p.animate([{ transform: along(-730) }, { transform: 'none' }], { duration: 700, delay: 120 + i * 45, easing: OUT, fill: 'backwards' }));
-  turners.forEach((t) => t.animate([{ transform: `translateY(110vh) rotateX(-3deg) rotateY(${REST - 200}deg)` }, { transform: `translateY(0) ${angle()}` }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }));
+  shot.animate([{ transform: 'translateY(110vh)' }, { transform: 'none' }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }); turn = 44; turnTo(0, 1000, 300);
   lean.firstElementChild.animate([{ transform: 'translateY(107%)' }, { transform: 'none' }], { duration: 640, delay: 820, easing: OUT, fill: 'backwards' });
 }

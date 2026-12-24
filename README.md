@@ -29,15 +29,17 @@ Don't edit `index.html` directly, because the next build overwrites it.
 | `src/page.html` | Page structure and copy |
 | `src/style.css` | Styles. Each flavour and each line is one block of colour tokens at the top |
 | `src/art/words.json` | The logo, line names and flavour names as vector paths |
-| `src/art/*.webp` | One-colour fruit prints, `<flavour>-<line>.webp` for boxes and `<flavour>-stick.webp` for sticks, plus the foil shading |
+| `src/art/*.webp` | One-colour fruit prints: `<flavour>-night.webp` for Night and Run boxes, `<flavour>-hydrate.webp` with water drops, `<flavour>-stick.webp` for sticks, plus the foil shading. The builds skip the older `<flavour>-run.webp` files |
 | `src/squeeze/*.webp` | The tear and squeeze as 48 rendered 3D frames, in grey. The page prints and colours them for each product |
 | `src/fonts/`, `src/icons/` | Anton, Archivo and JetBrains Mono (all OFL); Phosphor icons (MIT) |
 
 The packs are drawn by the page from the print, the lettering and two inks, so a
 new colour or line name shows up on the box, the stick and the cart at once. Every box
 is open at the top with its ten sticks standing inside (`BOX` and `SLOTS` in
-`main.js`). The big box in the first screen is painted to canvas from the same pieces
-(`press` in `main.js`), so change the layout of the print in both places.
+`main.js`). The big box in the first screen is one canvas: `press` prints its sides and
+`drawBox` puts them in perspective, so it looks the same in every browser. Safari flattens
+a box made of CSS 3D sides during the colour sweep and shows its back, mirrored. Change the
+layout of the print both there and in `box`.
 
 ## Shopify theme
 

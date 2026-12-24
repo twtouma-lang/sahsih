@@ -44,14 +44,8 @@
     <h1 class="word" data-word></h1>
 
     <div class="stage" data-stage>
-      <div class="pack under" aria-hidden="true">
-        <div class="ghost cast"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i></div></div>
-        <div class="ghost gap"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i><i class="row" style="--z:-19;--a:4"></i></div></div>
-      </div>
-      <div class="pack">
-        <div class="spin" data-spin></div>
-      </div>
-      <div class="pack over"><div class="lean" data-lean></div></div>
+      <div class="pack"><canvas class="shot" data-shot></canvas></div>
+      <div class="pack over"><div class="lean" data-lean><div class="loose"><i class="cast"></i><i class="gap"></i></div></div></div>
     </div>
 
     <div class="tabs" data-tabs="hero" role="radiogroup" aria-label="Product line"></div>
@@ -125,10 +119,10 @@
   <!-- ============ WHEN ============ -->
   <section class="sec how" id="when">
     <div class="wrap how-in" data-how>
-      <h2 class="how-list" aria-label="Tear it. Squeeze it. Carry on.">
+      <h2 class="how-list" aria-label="Tear it. Squeeze it. Own it.">
         <span class="how-row"><b>Tear it.</b><i>Rip the top off. No scissors, no glass.</i></span>
         <span class="how-row"><b>Squeeze it.</b><i>15&nbsp;g of soft jelly, straight from the stick. No water needed.</i></span>
-        <span class="how-row"><b>Carry on.</b><i data-when></i></span>
+        <span class="how-row"><b>Own it.</b><i data-when></i></span>
       </h2>
       <div class="demo" aria-hidden="true" data-demo><canvas></canvas></div>
     </div>

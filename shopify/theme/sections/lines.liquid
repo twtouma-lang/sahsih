@@ -7,17 +7,17 @@
         assign flavour = block.settings.flavour
         assign key = 'lines.' | append: id
       -%}
-      <article class="lane" data-line="{{ id }}" data-f="{{ flavour }}" {{ block.shopify_attributes }}><div class="lane-in">
-        <i class="lane-art art a-{{ flavour }}-{{ id }}" aria-hidden="true"></i>
-        <div class="lane-pack" aria-hidden="true" data-pack="box {{ id }} {{ flavour }}"></div>
-        <div class="lane-copy">
-          <h3 aria-label="Sahsih {{ key | t }}">{% render 'word', name: id %}</h3>
-          <p><strong>{{ block.settings.strong | escape }}</strong> {{ block.settings.text | escape }}</p>
-          {%- if block.settings.button != blank -%}
-            <a class="btn" href="{% render 'line-variant', line: id, slot: flavour, want: 'url' %}" data-choose="{{ id }}" data-flavour-choice="{{ flavour }}"><span>{{ block.settings.button | escape }}</span></a>
-          {%- endif -%}
-        </div>
-      </div></article>
+      <article class="lane" data-line="{{ id }}" data-f="{{ flavour }}" {{ block.shopify_attributes }}>
+        <h3 aria-label="Sahsih {{ key | t }}">{% render 'word', name: id %}</h3>
+        <p class="lane-lead">{{ block.settings.strong | escape }}</p>
+        <dl>
+          {%- if block.settings.gives != blank -%}<div><dt>{{ section.settings.gives_label | escape }}</dt><dd>{{ block.settings.gives | escape }}</dd></div>{%- endif -%}
+          {%- if block.settings.take != blank -%}<div><dt>{{ section.settings.take_label | escape }}</dt><dd>{{ block.settings.take | escape }}</dd></div>{%- endif -%}
+        </dl>
+        {%- if block.settings.button != blank -%}
+          <a class="btn" href="{% render 'line-variant', line: id, slot: flavour, want: 'url' %}" data-choose="{{ id }}" data-flavour-choice="{{ flavour }}"><span>{{ block.settings.button | escape }}</span></a>
+        {%- endif -%}
+      </article>
     {%- endfor -%}
   </div>
 </section>
@@ -26,31 +26,142 @@
 {
   "name": "Three lines",
   "settings": [
-    { "type": "text", "id": "heading", "label": "Heading for screen readers", "default": "Three lines: Night, Run and Hydrate" }
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading for screen readers",
+      "default": "Three lines: Night, Run and Hydrate"
+    },
+    {
+      "type": "text",
+      "id": "gives_label",
+      "label": "Label of the first text",
+      "default": "What you get"
+    },
+    {
+      "type": "text",
+      "id": "take_label",
+      "label": "Label of the second text",
+      "default": "When to take it"
+    }
   ],
   "blocks": [
     {
       "type": "line",
       "name": "Line",
       "settings": [
-        { "type": "select", "id": "line", "label": "Line", "default": "night", "options": [{ "value": "night", "label": "Night" }, { "value": "run", "label": "Run" }, { "value": "hydrate", "label": "Hydrate" }] },
-        { "type": "select", "id": "flavour", "label": "Flavour shown", "default": "berry", "options": [{ "value": "berry", "label": "Berry" }, { "value": "mango", "label": "Mango" }, { "value": "pineapple", "label": "Pineapple" }, { "value": "watermelon", "label": "Watermelon" }, { "value": "citrus", "label": "Citrus" }] },
-        { "type": "text", "id": "strong", "label": "First words", "default": "For hangovers." },
-        { "type": "textarea", "id": "text", "label": "Text", "default": "Take it on the way out, or first thing in the morning." },
-        { "type": "text", "id": "button", "label": "Button label", "default": "Choose Night" }
+        {
+          "type": "select",
+          "id": "line",
+          "label": "Line",
+          "default": "night",
+          "options": [
+            {
+              "value": "night",
+              "label": "Night"
+            },
+            {
+              "value": "run",
+              "label": "Run"
+            },
+            {
+              "value": "hydrate",
+              "label": "Hydrate"
+            }
+          ]
+        },
+        {
+          "type": "select",
+          "id": "flavour",
+          "label": "Colours of this flavour",
+          "default": "berry",
+          "options": [
+            {
+              "value": "berry",
+              "label": "Berry"
+            },
+            {
+              "value": "mango",
+              "label": "Mango"
+            },
+            {
+              "value": "pineapple",
+              "label": "Pineapple"
+            },
+            {
+              "value": "watermelon",
+              "label": "Watermelon"
+            },
+            {
+              "value": "citrus",
+              "label": "Citrus"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "strong",
+          "label": "First words",
+          "default": "For hangovers."
+        },
+        {
+          "type": "textarea",
+          "id": "gives",
+          "label": "What you get",
+          "default": "Milk thistle, electrolytes and B vitamins."
+        },
+        {
+          "type": "textarea",
+          "id": "take",
+          "label": "When to take it",
+          "default": "On the way out, or first thing in the morning."
+        },
+        {
+          "type": "text",
+          "id": "button",
+          "label": "Button label",
+          "default": "Choose Night"
+        }
       ]
     }
   ],
   "max_blocks": 3,
   "limit": 1,
-  "disabled_on": { "groups": ["header", "footer"] },
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
   "presets": [
     {
       "name": "Three lines",
       "blocks": [
-        { "type": "line" },
-        { "type": "line", "settings": { "line": "run", "flavour": "citrus", "strong": "For runners.", "text": "Tear it, squeeze it and keep your pace.", "button": "Choose Run" } },
-        { "type": "line", "settings": { "line": "hydrate", "flavour": "watermelon", "strong": "Full of electrolytes.", "text": "For hot days, long flights and hard training.", "button": "Choose Hydrate" } }
+        {
+          "type": "line"
+        },
+        {
+          "type": "line",
+          "settings": {
+            "line": "run",
+            "flavour": "citrus",
+            "strong": "For runners.",
+            "gives": "A flat stick that fits a shorts pocket. No water, nothing to mix.",
+            "take": "Before you set off, on the move or at the finish.",
+            "button": "Choose Run"
+          }
+        },
+        {
+          "type": "line",
+          "settings": {
+            "line": "hydrate",
+            "flavour": "watermelon",
+            "strong": "Full of electrolytes.",
+            "gives": "The salts you lose when you sweat, such as sodium and potassium.",
+            "take": "On hot days, on long flights and after hard training.",
+            "button": "Choose Hydrate"
+          }
+        }
       ]
     }
   ]

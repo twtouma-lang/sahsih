@@ -17,7 +17,8 @@
             "line": "night",
             "flavour": "berry",
             "strong": "For hangovers.",
-            "text": "Take it on the way out, or first thing in the morning.",
+            "gives": "Milk thistle, electrolytes and B vitamins.",
+            "take": "On the way out, or first thing in the morning.",
             "button": "Choose Night"
           }
         },
@@ -27,7 +28,8 @@
             "line": "run",
             "flavour": "citrus",
             "strong": "For runners.",
-            "text": "Tear it, squeeze it and keep your pace.",
+            "gives": "A flat stick that fits a shorts pocket. No water, nothing to mix.",
+            "take": "Before you set off, on the move or at the finish.",
             "button": "Choose Run"
           }
         },
@@ -37,7 +39,8 @@
             "line": "hydrate",
             "flavour": "watermelon",
             "strong": "Full of electrolytes.",
-            "text": "For hot days, long flights and hard training.",
+            "gives": "The salts you lose when you sweat, such as sodium and potassium.",
+            "take": "On hot days, on long flights and after hard training.",
             "button": "Choose Hydrate"
           }
         }

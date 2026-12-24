@@ -49,12 +49,22 @@ for name in LINES:
     )
 
 
+def prints():
+    """Every print the pages use. The older *-run.webp files, with the smear, are left out: Run shares the clear print of Night."""
+    return [p for p in sorted((SRC / "art").glob("*.webp")) if not p.stem.endswith("-run")]
+
+
+def print_class(stem):
+    """The class of a print. Night and Run share one, Hydrate has drops on it."""
+    return f".a-{stem},.a-{stem[:-5]}run" if stem.endswith("night") else f".a-{stem}"
+
+
 if __name__ == "__main__":      # build_shopify.py uses the parts above
     art = []
-    for p in sorted((SRC / "art").glob("*.webp")):
+    for p in prints():
         uri = data_uri(p)
         prop = f"background-image:url({uri})" if p.stem == "foil-shade" else f"-webkit-mask-image:url({uri});mask-image:url({uri})"
-        art.append(f".a-{p.stem}{{{prop}}}")
+        art.append(f"{print_class(p.stem)}{{{prop}}}")
 
     fonts = "\n".join([
         font("Anton", "anton.woff2", "normal", 400),
