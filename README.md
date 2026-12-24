@@ -7,8 +7,10 @@ five flavours:
 - **Sahsih Run** for runners
 - **Sahsih Hydrate**, full of electrolytes
 
-Pick a line or a flavour and the whole page changes with it: colours, pack, stick
-and copy. Every shape and movement follows the 12.5 degree lean of the logo.
+Every few seconds the page moves on to the next flavour by itself, and all the
+colours, the pack and the stick change with it. Visitors can still pick a line or a
+flavour, and the one they pick stays while they are at the top of the page. A pause
+button sits next to the flavours. Every shape and movement follows the 12.5 degree lean of the logo.
 
 `index.html` is the finished site. It is a single self-contained file (fonts,
 images, styles and script are all inside it), so it opens by double-clicking and
@@ -21,17 +23,19 @@ Don't edit `index.html` directly, because the next build overwrites it.
 
 | File | What's in it |
 | --- | --- |
-| `src/main.js` | Prices, email and checkout link (`CONFIG`), lines and their copy (`LINES`), flavours (`FLAVOURS`), all behaviour |
+| `src/main.js` | Prices, email, checkout link and the seconds between colours (`CONFIG`, `changeEvery`), lines and their copy (`LINES`), flavours (`FLAVOURS`), all behaviour |
 | `src/page.html` | Page structure and copy |
 | `src/style.css` | Styles. Each flavour and each line is one block of colour tokens at the top |
 | `src/art/words.json` | The logo, line names and flavour names as vector paths |
 | `src/art/*.webp` | One-colour fruit prints, `<flavour>-<line>.webp` for boxes and `<flavour>-stick.webp` for sticks, plus the foil shading |
+| `src/squeeze/*.webp` | The tear and squeeze as 48 rendered 3D frames, in grey. The page prints and colours them for each product |
 | `src/fonts/`, `src/icons/` | Anton, Archivo and JetBrains Mono (all OFL); Phosphor icons (MIT) |
 
 The packs are drawn by the page from the print, the lettering and two inks, so a
-new colour or line name shows up on the box, the stick and the cart at once. Every
-box is open at the top with its ten sticks standing inside (`BOX` and `SLOTS` in
-`main.js`).
+new colour or line name shows up on the box, the stick and the cart at once. Every box
+is open at the top with its ten sticks standing inside (`BOX` and `SLOTS` in
+`main.js`). The big box in the first screen is painted to canvas from the same pieces
+(`press` in `main.js`), so change the layout of the print in both places.
 
 ## Before launch
 

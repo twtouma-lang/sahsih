@@ -65,8 +65,12 @@ parts = {
     "{{icons}}": "".join(icon(p) for p in sorted((SRC / "icons").glob("*.svg"))),
     "{{words}}": "".join(symbols),
     "{{data:favicon.png}}": data_uri(SRC / "favicon.png"),
-    "{{js}}": (SRC / "main.js").read_text().replace(
-        "{{letters}}", json.dumps({k: words[k] for k in ("sahsih", *LINES)}, separators=(",", ":"))
+    "{{js}}": re.sub(
+        r"\{\{data:([\w./-]+)\}\}",
+        lambda m: data_uri(SRC / m[1]),
+        (SRC / "main.js").read_text().replace(
+            "{{letters}}", json.dumps({k: words[k] for k in ("sahsih", *LINES)}, separators=(",", ":"))
+        ),
     ),
 }
 

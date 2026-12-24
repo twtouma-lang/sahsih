@@ -45,10 +45,14 @@
     <h1 class="word" data-word></h1>
 
     <div class="stage" data-stage>
+      <div class="pack under" aria-hidden="true">
+        <div class="ghost cast"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i></div></div>
+        <div class="ghost gap"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i><i class="row" style="--z:-19;--a:4;--b:0"></i><i class="row" style="--z:19;--a:0;--b:4"></i></div></div>
+      </div>
       <div class="pack">
         <div class="spin" data-spin></div>
-        <div class="lean" data-lean></div>
       </div>
+      <div class="pack over"><div class="lean" data-lean></div></div>
     </div>
 
     <div class="tabs" data-tabs="hero" role="radiogroup" aria-label="Product line"></div>
@@ -86,6 +90,7 @@
       <button class="ico" type="button" data-step="-1" aria-label="Previous flavour"><svg><use href="#i-caret-left"/></svg></button>
       <div class="thumbs" role="group" aria-label="Flavours" data-thumbs></div>
       <button class="ico" type="button" data-step="1" aria-label="Next flavour"><svg><use href="#i-caret-right"/></svg></button>
+      <button class="ico cycle" type="button" data-cycle></button>
     </div>
   </section>
 
@@ -126,13 +131,13 @@
         <span class="how-row"><b>Squeeze it.</b><i>15&nbsp;g of soft jelly, straight from the stick. No water needed.</i></span>
         <span class="how-row"><b>Carry on.</b><i data-when></i></span>
       </h2>
-      <div class="demo" aria-hidden="true" data-demo></div>
+      <div class="demo" aria-hidden="true" data-demo><canvas></canvas></div>
     </div>
   </section>
 
   <!-- ============ SCIENCE ============ -->
   <section class="sci" id="science">
-    <div class="sci-cut" aria-hidden="true"><i class="sci-art" data-sci-art></i></div>
+    <div class="sci-cut" aria-hidden="true" data-sci-art></div>
     <div class="sci-in" data-science aria-live="polite"></div>
   </section>
 
