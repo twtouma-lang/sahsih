@@ -39,6 +39,27 @@ is open at the top with its ten sticks standing inside (`BOX` and `SLOTS` in
 `main.js`). The big box in the first screen is painted to canvas from the same pieces
 (`press` in `main.js`), so change the layout of the print in both places.
 
+## Shopify theme
+
+`python3 build_shopify.py` builds the theme from the same source and writes two files:
+
+- `sahsih-shopify-theme.zip`: Online Store > Themes > Add theme > Upload zip file
+- `sahsih-products.csv`: Products > Import. Three products (`sahsih-night`, `sahsih-run`,
+  `sahsih-hydrate`), each with the variants Berry, Mango, Pineapple, Watermelon, Citrus and
+  Full Set. The theme finds them by these names. Weights are the jelly only, so add the
+  packaging before setting shipping rates by weight.
+
+`sahsih-product-photos.zip` has one picture per variant, for the checkout and for search results.
+
+| File | What's in it |
+| --- | --- |
+| `shopify/theme/` | Layout, sections, snippets, templates and texts |
+| `shopify/theme.src.js` | Cart, products and theme editor support. The `@use` lines are filled with the `@shared` blocks of `src/main.js` |
+| `shopify/theme.extra.css` | Styles for the pages the one-page site doesn't have |
+
+Copy, links, menu, colours on opening and the speed of the colour change are settings in the
+theme editor. The reviews section is hidden until real reviews are filled in.
+
 ## Before launch
 
 - **Checkout.** There is no payment step yet. The cart opens an email to

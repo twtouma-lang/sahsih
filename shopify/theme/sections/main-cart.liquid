@@ -1,0 +1,71 @@
+<section class="page">
+  <div class="wrap cart-page">
+    <h1>{{ 'cart.title' | t }}</h1>
+    {%- if cart.item_count == 0 -%}
+      <p class="lead">{{ 'cart.empty' | t }}</p>
+      <a class="btn" href="{% render 'jump-url', jump: 'shop' %}"><span>{{ 'cart.pick' | t }}</span></a>
+    {%- else -%}
+      <form action="{{ routes.cart_url }}" method="post">
+        <ul class="cart-lines">
+          {%- for item in cart.items -%}
+            {%- liquid
+              capture line
+                render 'product-line', product: item.product
+              endcapture
+              capture slot
+                render 'variant-slot', variant: item.variant
+              endcapture
+              assign line = line | strip
+              assign slot = slot | strip
+              assign sum = item.final_line_price | money
+              assign one = item.product.title
+              unless item.product.has_only_default_variant
+                assign one = one | append: ', ' | append: item.variant.title
+              endunless
+            -%}
+            <li class="item">
+              <a class="item-pic" href="{{ item.url }}" aria-label="{{ one | escape }}"{% if line != blank and slot == 'set' %} data-pack="trio {{ line }}"{% elsif line != blank and slot != blank %} data-pack="box {{ line }} {{ slot }}"{% endif %}>
+                {%- if line == blank or slot == blank -%}
+                  {%- if item.image %}{{ item.image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '' }}{% endif -%}
+                {%- endif -%}
+              </a>
+              <div>
+                <strong><a href="{{ item.url }}">{{ item.product.title | escape }}</a></strong>
+                {%- unless item.product.has_only_default_variant %}<small>{{ item.variant.title | escape }}</small>{% endunless -%}
+                {%- for property in item.properties -%}
+                  {%- assign first = property.first | slice: 0 -%}
+                  {%- if property.last != blank and first != '_' %}<small>{{ property.first | escape }}: {{ property.last | escape }}</small>{% endif -%}
+                {%- endfor -%}
+                {%- for discount in item.line_level_discount_allocations %}<small>{{ discount.discount_application.title | escape }} (-{{ discount.amount | money }})</small>{% endfor -%}
+                <label class="field qty" for="qty-{{ item.index }}">{{ 'cart.quantity' | t }}
+                  <input id="qty-{{ item.index }}" type="number" name="updates[]" value="{{ item.quantity }}" min="0" inputmode="numeric">
+                </label>
+              </div>
+              <div class="sum">
+                {%- if item.original_line_price > item.final_line_price %}<s>{{ item.original_line_price | money }}</s>{% endif -%}
+                {{ sum }}
+                <a class="gone" href="{{ item.url_to_remove }}" aria-label="{{ 'cart.remove' | t: item: one | escape }}">{% render 'icon', name: 'trash' %}</a>
+              </div>
+            </li>
+          {%- endfor -%}
+        </ul>
+        <div class="cart-end">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <p><span>{{ discount.title | escape }}</span><span>-{{ discount.total_allocated_amount | money }}</span></p>
+          {%- endfor -%}
+          <p class="cart-total"><span>{{ 'cart.subtotal' | t }}</span><strong>{{ cart.total_price | money }}</strong></p>
+          <p class="cart-note">{% if cart.taxes_included %}{{ 'cart.shipping_note' | t }}{% else %}{{ 'cart.taxes_note' | t }}{% endif %}</p>
+          <div class="cart-go">
+            <button class="btn quiet" type="submit" name="update"><span>{{ 'cart.update' | t }}</span></button>
+            <button class="btn" type="submit" name="checkout"><span>{{ 'cart.checkout' | t }}</span></button>
+          </div>
+          {%- if additional_checkout_buttons %}<div class="cart-express">{{ content_for_additional_checkout_buttons }}</div>{% endif -%}
+        </div>
+      </form>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{ "name": "Cart", "settings": [], "enabled_on": { "templates": ["cart"] } }
+{% endschema %}

@@ -1,0 +1,43 @@
+{%- paginate collection.products by section.settings.per_page -%}
+<section class="page">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{{ collection.title | escape }}</h1>
+      {%- if collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif -%}
+      {%- if section.settings.show_sort and collection.products_count > 3 -%}
+        <form class="sort" method="get" data-sort>
+          <label class="field" for="sort-by">{{ 'collection.sort' | t }}
+            <select id="sort-by" name="sort_by">
+              {%- assign sorted = collection.sort_by | default: collection.default_sort_by -%}
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}"{% if option.value == sorted %} selected{% endif %}>{{ option.name }}</option>
+              {%- endfor -%}
+            </select>
+          </label>
+          <noscript><button class="btn" type="submit"><span>{{ 'general.apply' | t }}</span></button></noscript>
+        </form>
+      {%- endif -%}
+    </header>
+    {%- if collection.products.size > 0 -%}
+      <div class="tiles">
+        {%- for item in collection.products -%}{% render 'product-card', item: item %}{%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- else -%}
+      <p class="lead">{{ 'collection.empty' | t }}</p>
+      <a class="btn" href="{{ routes.root_url }}"><span>{{ 'general.back_home' | t }}</span></a>
+    {%- endif -%}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [
+    { "type": "range", "id": "per_page", "label": "Products per page", "min": 6, "max": 48, "step": 3, "default": 24 },
+    { "type": "checkbox", "id": "show_sort", "label": "Show sorting", "default": true }
+  ],
+  "enabled_on": { "templates": ["collection"] }
+}
+{% endschema %}

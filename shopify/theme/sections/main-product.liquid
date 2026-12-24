@@ -1,0 +1,97 @@
+{%- liquid
+  capture line
+    render 'product-line', product: product
+  endcapture
+  assign line = line | strip
+  assign variant = product.selected_or_first_available_variant
+-%}
+{%- if line != blank -%}
+  {%- liquid
+    capture slot
+      render 'variant-slot', variant: variant
+    endcapture
+    assign slot = slot | strip
+    assign size = 'box'
+    assign flavour = slot
+    if slot == 'set'
+      assign size = 'set'
+      assign flavour = settings.start_flavour
+    elsif slot == blank
+      assign flavour = settings.start_flavour
+    endif
+  -%}
+  {%- render 'configurator', line: line, flavour: flavour, size: size, heading: section.settings.heading, changes: false -%}
+  {%- if section.settings.show_description and product.description != blank -%}
+    <section class="sec about">
+      <div class="wrap">
+        <h2 data-reveal>{{ product.title | escape }}</h2>
+        <div class="rte">{{ product.description }}</div>
+        {%- if section.settings.show_photos and product.media.size > 0 -%}
+          <div class="photos">
+            {%- for media in product.media -%}
+              {{ media.preview_image | image_url: width: 1400 | image_tag: loading: 'lazy', sizes: '(min-width: 861px) 45vw, 92vw', widths: '400,700,1000,1400', alt: media.alt }}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+{%- else -%}
+  <section class="page">
+    <div class="wrap item-page">
+      <div class="item-photos">
+        {%- for media in product.media -%}
+          {%- liquid
+            assign load = 'lazy'
+            if forloop.first
+              assign load = 'eager'
+            endif
+          -%}
+          {{ media.preview_image | image_url: width: 1400 | image_tag: loading: load, sizes: '(min-width: 861px) 50vw, 92vw', widths: '400,700,1000,1400', alt: media.alt }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'tile-none' }}
+        {%- endfor -%}
+      </div>
+      <div class="item-copy">
+        <h1>{{ product.title | escape }}</h1>
+        <p class="price"><span data-item-price>{{ variant.price | money }}</span> <s data-item-was{% unless variant.compare_at_price > variant.price %} hidden{% endunless %}>{{ variant.compare_at_price | money }}</s></p>
+        {%- form 'product', product, class: 'item-form', data-item-form: 'true' -%}
+          {%- if product.has_only_default_variant -%}
+            <input type="hidden" name="id" value="{{ variant.id }}">
+          {%- else -%}
+            <label class="field" for="variant-{{ section.id }}">{{ product.options | join: ' / ' | escape }}
+              <select id="variant-{{ section.id }}" name="id" data-item-variant>
+                {%- for v in product.variants -%}
+                  <option value="{{ v.id }}" data-price="{{ v.price }}" data-was="{{ v.compare_at_price | default: 0 }}"{% if v.id == variant.id %} selected{% endif %}{% unless v.available %} disabled{% endunless %}>{{ v.title | escape }}{% unless v.available %} ({{ 'product.sold_out' | t }}){% endunless %}</option>
+                {%- endfor -%}
+              </select>
+            </label>
+          {%- endif -%}
+          <label class="field" for="quantity-{{ section.id }}">{{ 'cart.quantity' | t }}
+            <input id="quantity-{{ section.id }}" type="number" name="quantity" value="1" min="1" inputmode="numeric">
+          </label>
+          <button class="btn" type="submit"{% unless product.available %} disabled{% endunless %}><span>{% if product.available %}{{ 'product.add_to_cart' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}</span></button>
+          {%- if section.settings.show_express and product.available %}{{ form | payment_button }}{% endif -%}
+        {%- endform -%}
+        <div class="rte">{{ product.description }}</div>
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+<script type="application/ld+json">{{ product | structured_data }}</script>
+
+{% schema %}
+{
+  "name": "Product",
+  "settings": [
+    { "type": "header", "content": "Night, Run and Hydrate" },
+    { "type": "text", "id": "heading", "label": "Order panel heading", "default": "Make it yours" },
+    { "type": "checkbox", "id": "show_description", "label": "Show the product description below", "default": true },
+    { "type": "checkbox", "id": "show_photos", "label": "Show the product photos below the description", "default": false },
+    { "type": "header", "content": "Any other product" },
+    { "type": "checkbox", "id": "show_express", "label": "Show express checkout buttons", "default": true }
+  ],
+  "enabled_on": { "templates": ["product"] }
+}
+{% endschema %}

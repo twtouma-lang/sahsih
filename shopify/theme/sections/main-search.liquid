@@ -1,0 +1,30 @@
+{%- paginate search.results by 24 -%}
+<section class="page">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>{{ 'search.title' | t }}</h1>
+      <form class="search" action="{{ routes.search_url }}" method="get" role="search">
+        <label class="field" for="search-q">{{ 'search.label' | t }}<input id="search-q" type="search" name="q" value="{{ search.terms | escape }}"></label>
+        <button class="btn" type="submit"><span>{{ 'search.button' | t }}</span></button>
+      </form>
+    </header>
+    {%- if search.performed -%}
+      <p class="lead" role="status">{{ 'search.results' | t: count: search.results_count }}</p>
+      <div class="tiles">
+        {%- for item in search.results -%}
+          {%- if item.object_type == 'product' -%}
+            {% render 'product-card', item: item %}
+          {%- else -%}
+            <article class="tile"><a href="{{ item.url }}"><div class="tile-foot"><h2>{{ item.title | escape }}</h2></div></a></article>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {% render 'pagination', paginate: paginate %}
+    {%- endif -%}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{ "name": "Search", "settings": [], "enabled_on": { "templates": ["search"] } }
+{% endschema %}

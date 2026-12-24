@@ -1,0 +1,8 @@
+{%- comment -%} Night, Run, Hydrate. group keeps the radio buttons of two rows apart. {%- endcomment -%}
+{%- assign ids = 'night,run,hydrate' | split: ',' -%}
+<div class="tabs" data-tabs role="radiogroup" aria-label="{{ 'product.line' | t | escape }}">
+  {%- for id in ids -%}
+    {%- assign name = 'lines.' | append: id -%}
+    <label><input type="radio" name="line-{{ group }}" value="{{ id }}"{% if id == active %} checked{% endif %}><span>{{ name | t }}</span></label>
+  {%- endfor -%}
+</div>

@@ -1,0 +1,90 @@
+{%- comment -%}
+  The first screen: giant word, turning box, flavours and the order panel. Used by the home page and the product pages.
+  line, flavour: what it opens on. size: box or set. changes: true if the colours may change by themselves.
+{%- endcomment -%}
+{%- liquid
+  assign flavours = 'berry,mango,pineapple,watermelon,citrus' | split: ','
+  assign desc = 'desc_' | append: line
+  assign flavour_key = 'flavours.' | append: flavour
+  assign line_key = 'lines.' | append: line
+  assign slot = flavour
+  if size == 'set'
+    assign slot = 'set'
+  endif
+  capture price
+    render 'line-variant', line: line, slot: slot, want: 'price'
+  endcapture
+  capture was
+    render 'line-variant', line: line, slot: slot, want: 'was'
+  endcapture
+  capture variant_id
+    render 'line-variant', line: line, slot: slot, want: 'id'
+  endcapture
+  assign price = price | strip
+  assign was = was | strip
+-%}
+<section class="hero" id="hero" aria-label="{{ 'product.choose' | t | escape }}">
+  <h1 class="word" data-word><span class="sr">Sahsih {{ line_key | t }}</span></h1>
+
+  <div class="stage" data-stage>
+    <div class="pack under" aria-hidden="true">
+      <div class="ghost cast"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i></div></div>
+      <div class="ghost gap"><div class="spin"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i><i class="row" style="--z:-19;--a:4"></i></div></div>
+    </div>
+    <div class="pack">
+      <div class="spin" data-spin></div>
+    </div>
+    <div class="pack over"><div class="lean" data-lean></div></div>
+  </div>
+
+  {% render 'line-tabs', group: 'hero', active: line %}
+
+  <div class="hero-copy" aria-live="polite">
+    <h2 class="swap name" data-swap="name"{% if flavour.size > 7 %} data-long{% endif %}><span>{{ flavour_key | t }}</span></h2>
+    <p class="swap desc" data-swap="desc"><span>{{ settings[desc] | escape }}</span></p>
+    <p class="price"><span data-price>{{ price }}</span> <s data-was{% if was == blank %} hidden{% endif %}>{{ was }}</s> <small data-price-unit>{% if size == 'set' %}{{ 'product.all_boxes' | t }}{% else %}{{ 'product.box_of_10' | t }}{% endif %}</small></p>
+  </div>
+
+  <form class="panel" id="make-it-yours" action="{{ routes.cart_add_url }}" method="post" aria-label="{{ heading | escape }}" data-panel data-size="{{ size }}">
+    <input type="hidden" name="id" value="{{ variant_id | strip }}" data-variant>
+    <h2>{{ heading | escape }}</h2>
+    <fieldset>
+      <legend>{{ 'product.size' | t }}</legend>
+      <div class="seg">
+        <label><input type="radio" name="size" value="box"{% if size != 'set' %} checked{% endif %}><span>{{ 'product.box' | t }}<small>{{ 'product.box_sticks' | t }}</small></span></label>
+        <label><input type="radio" name="size" value="set"{% if size == 'set' %} checked{% endif %}><span>{{ 'product.full_set' | t }}<small>{{ 'product.set_sticks' | t }}</small></span></label>
+      </div>
+    </fieldset>
+    <fieldset data-addon-field>
+      <legend data-addon-label></legend>
+      <div class="addons" data-addons></div>
+    </fieldset>
+    <div class="buy">
+      <div class="stepper">
+        <button type="button" data-qty="-1" aria-label="{{ 'product.one_fewer' | t | escape }}">{% render 'icon', name: 'minus' %}</button>
+        <output data-qty-out aria-live="polite">1</output>
+        <button type="button" data-qty="1" aria-label="{{ 'product.one_more' | t | escape }}">{% render 'icon', name: 'plus' %}</button>
+      </div>
+      <button class="btn add" type="submit" data-add><span data-add-label>{{ 'product.add' | t }}</span><span data-total>{{ price }}</span></button>
+    </div>
+  </form>
+
+  <div class="picker">
+    <button class="ico" type="button" data-step="-1" aria-label="{{ 'product.previous' | t | escape }}">{% render 'icon', name: 'caret-left' %}</button>
+    <div class="thumbs" role="group" aria-label="{{ 'product.flavours' | t | escape }}">
+      {%- for f in flavours -%}
+        {%- assign name = 'flavours.' | append: f -%}
+        <button type="button" data-pick="{{ f }}" data-f="{{ f }}" aria-pressed="{% if f == flavour %}true{% else %}false{% endif %}"><span class="chip"><i class="art a-{{ f }}-stick"></i></span>{{ name | t }}</button>
+      {%- endfor -%}
+    </div>
+    <button class="ico" type="button" data-step="1" aria-label="{{ 'product.next' | t | escape }}">{% render 'icon', name: 'caret-right' %}</button>
+    {%- if changes %}
+      <button class="ico cycle" type="button" data-cycle="{{ seconds }}" aria-label="{{ 'general.pause' | t | escape }}">{% render 'icon', name: 'pause' %}</button>
+    {%- endif %}
+  </div>
+</section>
+
+<div class="addbar" data-addbar>
+  <div><strong data-bar-name>{{ line_key | t }}, {{ flavour_key | t }}</strong><small data-bar-detail>{{ 'product.box_of_10' | t }}</small></div>
+  <button class="btn" type="button" data-bar-add><span data-add-label>{{ 'product.add' | t }}</span><span data-total>{{ price }}</span></button>
+</div>

@@ -1,0 +1,55 @@
+{%- liquid
+  assign line = settings.start_line
+  assign flavours = 'berry,mango,pineapple,watermelon,citrus' | split: ','
+  assign line_key = 'lines.' | append: line
+  assign line_name = line_key | t
+-%}
+<section class="sec" id="shop">
+  <div class="wrap">
+    <header class="head shop-head">
+      <h2 data-reveal>{{ section.settings.heading | escape }}</h2>
+      {% render 'line-tabs', group: 'shop', active: line %}
+    </header>
+    <div class="shelf" data-shelf>
+      {%- for f in flavours -%}
+        {%- liquid
+          assign key = 'flavours.' | append: f
+          assign flavour_name = key | t
+          assign item = line_name | append: ' ' | append: flavour_name
+        -%}
+        <article class="item-card" style="--i:{{ forloop.index0 }}" data-card="{{ f }}">
+          <a class="duo" href="{% render 'line-variant', line: line, slot: f, want: 'url' %}" data-open-flavour="{{ f }}" data-pack="duo {{ line }} {{ f }}" aria-label="{{ 'product.make_yours' | t: item: item | escape }}"></a>
+          <div class="item-foot">
+            <div><h3>{{ flavour_name }}</h3><p><span data-card-price>{% render 'line-variant', line: line, slot: f, want: 'price' %}</span><small>{{ 'product.box_of_10' | t }}</small></p></div>
+            <button class="ico plus" type="button" data-quick="{{ f }}" aria-label="{{ 'product.quick_add' | t: item: item | escape }}">{% render 'icon', name: 'plus' %}</button>
+          </div>
+        </article>
+      {%- endfor -%}
+    </div>
+    <article class="set" id="full-set">
+      <div class="set-fan" aria-hidden="true" data-pack="fan {{ line }}"></div>
+      <div class="set-copy">
+        <h3>{{ section.settings.set_heading | escape }}</h3>
+        <p data-set-text="{{ section.settings.set_text | escape }}">{{ section.settings.set_text | replace: '[line]', line_name | escape }}</p>
+      </div>
+      <p class="set-price" data-set-price>{% render 'line-variant', line: line, slot: 'set', want: 'price' %}</p>
+      <button class="btn" type="button" data-quick="set"><span data-set-button="{{ section.settings.set_button | escape }}">{{ section.settings.set_button | escape }}</span></button>
+    </article>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Five flavours. No excuses." },
+    { "type": "header", "content": "The Full Set" },
+    { "type": "text", "id": "set_heading", "label": "Heading", "default": "The Full Set" },
+    { "type": "text", "id": "set_text", "label": "Text", "default": "All five flavours of [line]. Five boxes, 50 sticks.", "info": "[line] becomes Night, Run or Hydrate." },
+    { "type": "text", "id": "set_button", "label": "Button label", "default": "Add the set" }
+  ],
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Shop" }]
+}
+{% endschema %}

@@ -64,6 +64,9 @@ const flavourOf = (id) => FLAVOURS.find((f) => f.id === id);
 const lineOf = (id) => LINES.find((l) => l.id === id);
 root.classList.add('js');
 
+/* The blocks between @shared marks are also used by the Shopify theme, see build_shopify.py. */
+
+/* @shared packs */
 /* The logo leans 12.5 degrees. Everything that moves, moves along that lean. */
 const LEAN = 0.2217;
 const OUT = 'cubic-bezier(.12,.9,.2,1)';
@@ -98,6 +101,7 @@ const box = (() => {
     <div class="face" ${put(view(-hw, -hh, hd), facing)}>${front(l, f)}</div></div>`;
 })();
 const stick = (l, f) => `<div class="stick a-foil-shape" data-f="${f}"><span class="turned"><svg><use href="#c-${l}"/></svg></span><i class="st-art art a-${f}-stick"></i><b>15 g</b><i class="foil a-foil-shade"></i></div>`;
+/* @end */
 
 /* ---- build the repeated markup ---- */
 $$('[data-tabs]').forEach((el) => {
@@ -133,18 +137,21 @@ cart = (Array.isArray(cart) ? cart : [])
 
 /* ---- hero: giant word ---- */
 const word = $('[data-word]');
+/* @shared word */
 function letters(ids) {
   let x = 0; const out = [];
   ids.forEach((id) => { WORDS[id].d.forEach((d) => out.push(`<g transform="translate(${x} 0)"><path d="${d}"/></g>`)); x += WORDS[id].w - 30; });
   return `<svg viewBox="0 0 ${x + 30} 695" preserveAspectRatio="xMinYMax meet" style="aspect-ratio:${x + 30}/695" aria-hidden="true">${out.join('')}</svg>`;
 }
 function setWord() {
-  if (word.dataset.made === line) return;
+  if (!word || word.dataset.made === line) return;
   word.dataset.made = line; word.setAttribute('aria-label', `Sahsih ${lineOf(line).name}`);
   word.innerHTML = letters(['sahsih', line]);
 }
+/* @end */
 const hero = $('#hero');
 
+/* @shared sweep */
 /* ---- a change is one sweep ----
    The browser holds a picture of the old page while the new one is put together behind it, then a single leaning
    edge wipes across. Colours, words, box and stick all change exactly where the edge is, so nothing can fall out of step. */
@@ -161,7 +168,7 @@ function sweep(paint, dir) {
     if (at) document.elementFromPoint(...at)?.closest('button,a,label,input')?.click();
     if (next) sweep(...next); else if (!sweeping) printAhead();
   };
-  press.ready(line, flavour).then(() => {
+  Promise.race([press.ready(line, flavour), new Promise((r) => { setTimeout(r, 1200); })]).then(() => {   // never wait long for a slow connection
     const change = document.startViewTransition(paint);
     change.ready.then(() => {
       const w = innerWidth, h = innerHeight * 1.25, l = h * LEAN, far = w + l + 4, px = (...p) => `polygon(${p.map((v) => `${v.toFixed(1)}px`).join(' ').replace(/(\S+ \S+) /g, '$1,')})`;
@@ -172,19 +179,21 @@ function sweep(paint, dir) {
     change.finished.then(done, done);
   });
 }
+/* @end */
 // while the edge moves, the browser gives every click to the page as a whole: finish fast, then pass the click on
 document.addEventListener('click', (e) => { if (sweeping && e.target === root) { missed = [e.clientX, e.clientY]; sweeping.hurry(); } });
 // scrolling must never have to wait for a sweep
 let scrolled = -1e4; ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { scrolled = performance.now(); sweeping?.hurry(); }, { passive: true }));
 
+/* @shared press */
 /* ---- the hero prints are painted to canvas, so a side is finished before it turns into view (as live HTML it could flash empty) ---- */
 const press = (() => {
   const art = new Map(), marks = new Map(), colours = new Map();
-  const load = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+  const load = (src) => { const i = new Image(); if (!src.startsWith('data:')) i.crossOrigin = 'anonymous'; i.src = src; return i.decode().then(() => i); };
   const probe = (cls, read) => { const el = document.createElement('i'); el.className = cls; el.style.display = 'none'; document.body.append(el); const v = read(getComputedStyle(el), el); el.remove(); return v; };
   const url = (s) => s.replace(/^url\(["']?|["']?\)$/g, '');
   function fetchArt(name) {       // the prints already live in the stylesheet
-    if (!art.has(name)) art.set(name, load(probe(`a-${name}`, (s) => url(name === 'foil-shade' ? s.backgroundImage : s.maskImage || s.webkitMaskImage))).then((i) => { art.set(name, i); return i; }));
+    if (!art.has(name)) art.set(name, load(probe(`a-${name}`, (s) => url(name === 'foil-shade' ? s.backgroundImage : s.maskImage || s.webkitMaskImage))).then((i) => { art.set(name, i); return i; }, () => { art.delete(name); }));
     return art.get(name);
   }
   const has = (...names) => names.every((n) => art.get(n) instanceof Image);
@@ -273,19 +282,23 @@ const press = (() => {
   const copy = (c) => { const [o, x] = sheet(c.width, c.height, 1); x.drawImage(c, 0, 0); return o; };
   return { load, ink, mix, css, has, ready, label, stick, copy, get, ahead };
 })();
+/* @end */
 
 /* ---- hero: the box and the loose stick ---- */
 const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]');
 const turners = $$('.spin', stage);         // the box, plus the flat shapes behind it that make its shadow
+/* @shared box */
 const REST = -29, ROWS = [4, 3, 2, 1, 0], rowAt = (row) => `--z:${19 - row * 9.5};--a:${row}`;
 const turnTo = (extra) => turners.forEach((t) => { t.style.transform = angle(extra); });
-spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
+function buildBox() {
+  spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
   ${[0, 1].map((back) => ROWS.map((row) => `<div class="slot" data-back="${back}" style="${rowAt(row)};--turn:${back * 180}deg"></div>`).join('')).join('')}
   ${[0, 1].map((end) => `<div class="edge e${end}">${ROWS.map((row) => `<i style="${rowAt(row)}"></i>`).join('')}</div>`).join('')}
   <div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div>`;
-lean.innerHTML = '<div class="loose"><i class="cast"></i><i class="gap"></i></div>';
+  lean.innerHTML = '<div class="loose"><i class="cast"></i><i class="gap"></i></div>';
+}
 const angle = (extra = 0) => `rotateX(-11deg) rotateY(${REST + extra}deg)`;
-const unitPx = () => parseFloat(getComputedStyle(spin).width) / 100 * Math.min(devicePixelRatio, 2.5);
+const unitPx = () => spin && parseFloat(getComputedStyle(spin).width) / 100 * Math.min(devicePixelRatio, 2.5);
 function paint(el, c) { el.replaceChildren(c); el.dataset.f = flavour; el.dataset.print = `${line}-${flavour}`; }
 function paintSide(side, k, as = (c) => c) {
   const put = (el, part, i) => { const c = press.get(part, line, flavour, k); paint(el, as(i === undefined ? c : c[i])); };
@@ -298,11 +311,16 @@ function paintPack() {
   $$('.wall', spin).forEach((s) => { s.dataset.f = flavour; });
   const loose = lean.firstElementChild; loose.dataset.print = `${line}-${flavour}`;
   $('canvas', loose)?.remove(); loose.append(press.get('stick', line, flavour, k));
+  const l = line, f = flavour, art = [`${f}-${l}`, `${f}-stick`, 'foil-shade', 'foil-shape'];
+  if (!press.has(...art)) press.ready(l, f).then(() => { if (l === line && f === flavour && press.has(...art)) paintPack(); });   // the picture arrived late
 }
 function printAhead() {          // the next and previous flavour, and this flavour in the other two lines
+  if (!unitPx()) return;
   const i = FLAVOURS.findIndex((f) => f.id === flavour), at = (d) => FLAVOURS[(i + d + FLAVOURS.length) % FLAVOURS.length].id;
   press.ahead([[line, at(1)], [line, at(-1)], ...LINES.filter((l) => l.id !== line).map((l) => [l.id, flavour])], unitPx());
 }
+/* @end */
+buildBox();
 let sized; new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }).observe(spin);
 
 /* puts the whole page in step with the chosen line and flavour */
@@ -330,12 +348,14 @@ function show(next, dir, { byItself = false, top = false } = {}) {
   else if (byItself && !vis.hero) melt(() => { paintPage(); demo.refresh(); });
   else sweep(() => { if (top) scrollTo({ top: 0, behavior: 'instant' }); paintPage(); demo.refresh(); }, dir);
 }
+/* @shared melt */
 let melted;
 function melt(paint) {           // further down the page, where people are reading, the colours just melt into each other
   clearTimeout(melted); if (!calm.matches) root.classList.add('glide');
   paint(); printAhead();
   melted = setTimeout(() => root.classList.remove('glide'), 800);
 }
+/* @end */
 const step = (d, how) => { const i = FLAVOURS.findIndex((f) => f.id === flavour); show({ flavour: FLAVOURS[(i + d + FLAVOURS.length) % FLAVOURS.length].id }, d, how); };
 const goFlavour = (id, how) => show({ flavour: id }, FLAVOURS.findIndex((f) => f.id === id) >= FLAVOURS.findIndex((f) => f.id === flavour) ? 1 : -1, how);
 const goLine = (id, how) => show({ line: id }, LINES.findIndex((l) => l.id === id) >= LINES.findIndex((l) => l.id === line) ? 1 : -1, how);
@@ -495,6 +515,7 @@ new Set([...$$('[data-reveal]').map((el) => el.parentElement), ...$$('.lane,.she
 
 const how = $('[data-how]');
 const setBeat = (n) => { if (how.dataset.beat !== String(n)) how.dataset.beat = n; };
+/* @shared demo */
 /* ---- tear and squeeze: 3D renders of the pack and the jelly, printed and tinted here for the chosen stick ----
    Units are the same as in the CSS: a stick is 51 x 267, v runs down from its top edge. */
 const SQ = { n: 48,
@@ -604,6 +625,7 @@ const demo = (() => {
     fit,
   };
 })();
+/* @end */
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); demo.prepare(); } }, { rootMargin: '900px 0px' }).observe(how);
 setTimeout(() => (window.requestIdleCallback || setTimeout)(() => demo.prepare()), 3000);
 new IntersectionObserver(([e]) => {   // runs only while it is on screen

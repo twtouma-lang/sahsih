@@ -1,0 +1,13 @@
+{%- comment -%}
+  Which flavour a variant is, read from its name: berry, mango, pineapple, watermelon, citrus, or set for the Full Set.
+{%- endcomment -%}
+{%- liquid
+  assign name = variant.title | handleize
+  assign slots = 'berry,mango,pineapple,watermelon,citrus,set' | split: ','
+  for slot in slots
+    if name contains slot
+      echo slot
+      break
+    endif
+  endfor
+-%}

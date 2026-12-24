@@ -1,0 +1,18 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "shop": { "type": "link", "settings": { "label": "Shop", "jump": "shop" } },
+        "lines": { "type": "link", "settings": { "label": "Three lines", "jump": "lines" } },
+        "when": { "type": "link", "settings": { "label": "When to take it", "jump": "when" } },
+        "science": { "type": "link", "settings": { "label": "Science", "jump": "science" } }
+      },
+      "block_order": ["shop", "lines", "when", "science"],
+      "settings": {}
+    }
+  },
+  "order": ["header"]
+}

@@ -1,0 +1,58 @@
+<section class="lines" id="lines">
+  <h2 class="sr">{{ section.settings.heading | escape }}</h2>
+  <div class="lanes">
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign id = block.settings.line
+        assign flavour = block.settings.flavour
+        assign key = 'lines.' | append: id
+      -%}
+      <article class="lane" data-line="{{ id }}" data-f="{{ flavour }}" {{ block.shopify_attributes }}><div class="lane-in">
+        <i class="lane-art art a-{{ flavour }}-{{ id }}" aria-hidden="true"></i>
+        <div class="lane-pack" aria-hidden="true" data-pack="box {{ id }} {{ flavour }}"></div>
+        <div class="lane-copy">
+          <h3 aria-label="Sahsih {{ key | t }}">{% render 'word', name: id %}</h3>
+          <p><strong>{{ block.settings.strong | escape }}</strong> {{ block.settings.text | escape }}</p>
+          {%- if block.settings.button != blank -%}
+            <a class="btn" href="{% render 'line-variant', line: id, slot: flavour, want: 'url' %}" data-choose="{{ id }}" data-flavour-choice="{{ flavour }}"><span>{{ block.settings.button | escape }}</span></a>
+          {%- endif -%}
+        </div>
+      </div></article>
+    {%- endfor -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Three lines",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading for screen readers", "default": "Three lines: Night, Run and Hydrate" }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Line",
+      "settings": [
+        { "type": "select", "id": "line", "label": "Line", "default": "night", "options": [{ "value": "night", "label": "Night" }, { "value": "run", "label": "Run" }, { "value": "hydrate", "label": "Hydrate" }] },
+        { "type": "select", "id": "flavour", "label": "Flavour shown", "default": "berry", "options": [{ "value": "berry", "label": "Berry" }, { "value": "mango", "label": "Mango" }, { "value": "pineapple", "label": "Pineapple" }, { "value": "watermelon", "label": "Watermelon" }, { "value": "citrus", "label": "Citrus" }] },
+        { "type": "text", "id": "strong", "label": "First words", "default": "For hangovers." },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Take it on the way out, or first thing in the morning." },
+        { "type": "text", "id": "button", "label": "Button label", "default": "Choose Night" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [
+    {
+      "name": "Three lines",
+      "blocks": [
+        { "type": "line" },
+        { "type": "line", "settings": { "line": "run", "flavour": "citrus", "strong": "For runners.", "text": "Tear it, squeeze it and keep your pace.", "button": "Choose Run" } },
+        { "type": "line", "settings": { "line": "hydrate", "flavour": "watermelon", "strong": "Full of electrolytes.", "text": "For hot days, long flights and hard training.", "button": "Choose Hydrate" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,80 @@
+{%- liquid
+  capture home
+    if request.page_type == 'index'
+      echo '#top'
+    else
+      echo routes.root_url
+    endif
+  endcapture
+-%}
+<header class="nav" id="top">
+  <a class="nav-logo" href="{{ home | strip }}" aria-label="{{ 'general.home' | t | escape }}"><svg viewBox="0 0 1561 695"><use href="#w-sahsih"/></svg></a>
+  <nav class="nav-links" aria-label="{{ 'general.main_menu' | t | escape }}">
+    {%- if section.settings.menu != blank -%}
+      {%- for link in section.settings.menu.links -%}
+        <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for block in section.blocks -%}
+        <a href="{% render 'jump-url', link: block.settings.link, jump: block.settings.jump %}" {{ block.shopify_attributes }}>{{ block.settings.label | escape }}</a>
+      {%- endfor -%}
+    {%- endif -%}
+  </nav>
+  <div class="nav-actions">
+    <a class="btn" href="{{ routes.cart_url }}" data-open-cart><span>{{ 'cart.button' | t }}</span> <b class="count" data-cart-count>{{ cart.item_count }}</b></a>
+    <button class="ico only-narrow" type="button" data-open-menu aria-label="{{ 'general.open_menu' | t | escape }}">{% render 'icon', name: 'list' %}</button>
+  </div>
+</header>
+
+<dialog class="menu" data-menu aria-label="{{ 'general.menu' | t | escape }}">
+  <button class="ico" type="button" data-close aria-label="{{ 'general.close_menu' | t | escape }}">{% render 'icon', name: 'x' %}</button>
+  <nav aria-label="{{ 'general.menu' | t | escape }}">
+    {%- if section.settings.menu != blank -%}
+      {%- for link in section.settings.menu.links -%}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for block in section.blocks -%}
+        <a href="{% render 'jump-url', link: block.settings.link, jump: block.settings.jump %}">{{ block.settings.label | escape }}</a>
+      {%- endfor -%}
+    {%- endif -%}
+    {%- if shop.customer_accounts_enabled -%}
+      <a class="menu-small" href="{{ routes.account_url }}">{% if customer %}{{ 'general.account' | t }}{% else %}{{ 'general.log_in' | t }}{% endif %}</a>
+    {%- endif -%}
+  </nav>
+</dialog>
+
+{% schema %}
+{
+  "name": "Header",
+  "class": "section-header",
+  "settings": [
+    { "type": "paragraph", "content": "The links below jump to parts of the home page. To use a menu from Content > Menus instead, pick it here." },
+    { "type": "link_list", "id": "menu", "label": "Menu" }
+  ],
+  "blocks": [
+    {
+      "type": "link",
+      "name": "Link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Shop" },
+        {
+          "type": "select", "id": "jump", "label": "Jump to", "default": "shop",
+          "options": [
+            { "value": "none", "label": "Use the link below" },
+            { "value": "shop", "label": "Home page: shop" },
+            { "value": "lines", "label": "Home page: three lines" },
+            { "value": "when", "label": "Home page: tear, squeeze" },
+            { "value": "science", "label": "Home page: science" },
+            { "value": "full-set", "label": "Home page: Full Set" },
+            { "value": "reviews", "label": "Home page: reviews" }
+          ]
+        },
+        { "type": "url", "id": "link", "label": "Link", "info": "Fill this in to go somewhere else." }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "enabled_on": { "groups": ["header"] }
+}
+{% endschema %}

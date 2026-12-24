@@ -1,0 +1,85 @@
+{%- liquid
+  assign page_line = settings.start_line
+  assign page_flavour = settings.start_flavour
+  assign remembers = true
+  if request.page_type == 'index'
+    assign remembers = false
+  endif
+  if request.page_type == 'product'
+    capture product_line
+      render 'product-line', product: product
+    endcapture
+    assign product_line = product_line | strip
+    if product_line != blank
+      assign remembers = false
+      assign page_line = product_line
+      capture slot
+        render 'variant-slot', variant: product.selected_or_first_available_variant
+      endcapture
+      assign slot = slot | strip
+      if slot != blank and slot != 'set'
+        assign page_flavour = slot
+      endif
+    endif
+  endif
+-%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" data-line="{{ page_line }}" data-flavour="{{ page_flavour }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#24000f">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <title>
+      {{- page_title -}}
+      {%- if current_tags %} - {{ current_tags | join: ', ' }}{% endif -%}
+      {%- if current_page != 1 %} - {{ 'general.page' | t: page: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} - {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description %}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif %}
+    {% render 'social-tags' %}
+
+    {%- if settings.favicon != blank %}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 96, height: 96 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- else %}
+      <link rel="icon" type="image/png" sizes="192x192" href="{{ 'favicon.png' | asset_url }}">
+      <link rel="apple-touch-icon" href="{{ 'apple-touch-icon.png' | asset_url }}">
+    {%- endif %}
+
+    {{ 'anton.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {{ 'archivo.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+    {% render 'art-styles' %}
+    {{ 'theme.css' | asset_url | stylesheet_tag: preload: true }}
+    <script>
+      document.documentElement.classList.add('js');
+      {%- if remembers %}
+        try { {% comment %} pages without the big box keep the colours the visitor last saw {% endcomment %}
+          const look = /^(night|run|hydrate)-(berry|mango|pineapple|watermelon|citrus)$/.exec(sessionStorage.getItem('sahsih-look'));
+          if (look) Object.assign(document.documentElement.dataset, { line: look[1], flavour: look[2] });
+        } catch {}
+      {%- endif %}
+    </script>
+    <script src="{{ 'theme.js' | asset_url }}" defer></script>
+
+    {{ content_for_header }}
+  </head>
+  <body class="page-{{ request.page_type | handleize }}">
+    {% render 'symbols' %}
+    <a class="skip" href="#main">{{ 'general.skip' | t }}</a>
+
+    {% sections 'header-group' %}
+
+    <main id="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    <div class="toast" role="status" aria-live="polite" data-toast></div>
+    {% render 'cart-drawer' %}
+    {% render 'store-data' %}
+  </body>
+</html>

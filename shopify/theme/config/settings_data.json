@@ -1,0 +1,15 @@
+{
+  "current": {
+    "start_line": "night",
+    "start_flavour": "berry",
+    "desc_night": "For hangovers. Milk thistle, electrolytes and B vitamins in one 15 g jelly stick.",
+    "desc_run": "For runners. One 15 g jelly stick that fits a shorts pocket and needs no water.",
+    "desc_hydrate": "Full of electrolytes. One 15 g jelly stick for hot days, long flights and hard training."
+  },
+  "presets": {
+    "Default": {
+      "start_line": "night",
+      "start_flavour": "berry"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{%- paginate blog.articles by 9 -%}
+<section class="page">
+  <div class="wrap">
+    <header class="page-head"><h1>{{ blog.title | escape }}</h1></header>
+    <div class="tiles">
+      {%- for article in blog.articles -%}
+        <article class="tile">
+          <a href="{{ article.url }}">
+            {%- if article.image %}<div class="tile-pic">{{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 1100px) 400px, 92vw', widths: '300,600,900', alt: article.image.alt }}</div>{% endif -%}
+            <div class="tile-foot"><h2>{{ article.title | escape }}</h2><p class="date">{{ article.published_at | time_tag: format: 'date' }}</p></div>
+          </a>
+        </article>
+      {%- else -%}
+        <p class="lead">{{ 'blog.empty' | t }}</p>
+      {%- endfor -%}
+    </div>
+    {% render 'pagination', paginate: paginate %}
+  </div>
+</section>
+{%- endpaginate -%}
+
+{% schema %}
+{ "name": "Blog", "settings": [], "enabled_on": { "templates": ["blog"] } }
+{% endschema %}

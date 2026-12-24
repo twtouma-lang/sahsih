@@ -1,0 +1,43 @@
+{%- if section.blocks.size > 0 -%}
+<section class="sec" id="reviews">
+  <div class="wrap">
+    <header class="head"><h2 data-reveal>{{ section.settings.heading | escape }}</h2></header>
+    <div class="quotes">
+      {%- for block in section.blocks -%}
+        <blockquote data-f="{{ block.settings.flavour }}" data-reveal {{ block.shopify_attributes }}>
+          <i class="art a-{{ block.settings.flavour }}-{{ block.settings.line }}" aria-hidden="true"></i>
+          <p>“{{ block.settings.quote | escape }}”</p>
+          <footer>{{ block.settings.name | escape }}<small>{{ block.settings.detail | escape }}</small></footer>
+        </blockquote>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Reviews",
+  "settings": [
+    { "type": "paragraph", "content": "Only show quotes from real customers." },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Reviewed by the tired." }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Review",
+      "settings": [
+        { "type": "textarea", "id": "quote", "label": "Quote", "info": "Without quotation marks." },
+        { "type": "text", "id": "name", "label": "Name and city" },
+        { "type": "text", "id": "detail", "label": "What they bought" },
+        { "type": "select", "id": "flavour", "label": "Colour and fruit", "default": "mango", "options": [{ "value": "berry", "label": "Berry" }, { "value": "mango", "label": "Mango" }, { "value": "pineapple", "label": "Pineapple" }, { "value": "watermelon", "label": "Watermelon" }, { "value": "citrus", "label": "Citrus" }] },
+        { "type": "select", "id": "line", "label": "Print", "default": "night", "options": [{ "value": "night", "label": "Night" }, { "value": "run", "label": "Run" }, { "value": "hydrate", "label": "Hydrate" }] }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Reviews" }]
+}
+{% endschema %}

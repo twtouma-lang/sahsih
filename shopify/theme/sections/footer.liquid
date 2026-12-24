@@ -1,0 +1,102 @@
+{%- assign ids = 'night,run,hydrate' | split: ',' -%}
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <h2 data-reveal>{{ section.settings.heading | escape }}</h2>
+        {%- if section.settings.button != blank -%}
+          <a class="btn" href="{% render 'jump-url', link: section.settings.button_link, jump: 'shop' %}"><span>{{ section.settings.button | escape }}</span></a>
+        {%- endif -%}
+      </div>
+      <nav aria-label="{{ section.settings.menu_heading | escape }}">
+        <h3>{{ section.settings.menu_heading | escape }}</h3>
+        {%- if section.settings.menu != blank -%}
+          {%- for link in section.settings.menu.links -%}
+            <a href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for id in ids -%}
+            {%- assign name = 'lines.' | append: id -%}
+            {%- assign flavour = settings.start_flavour -%}
+            <a href="{% render 'line-variant', line: id, slot: flavour, want: 'url' %}" data-set-line="{{ id }}">Sahsih {{ name | t }}</a>
+          {%- endfor -%}
+          <a href="{% render 'jump-url', jump: 'full-set' %}">{{ 'product.the_full_set' | t }}</a>
+        {%- endif -%}
+      </nav>
+      <div>
+        <h3>{{ section.settings.contact_heading | escape }}</h3>
+        {%- if section.settings.email != blank -%}
+          <a href="mailto:{{ section.settings.email | strip | escape }}">{{ section.settings.email | strip | escape }}</a>
+          {%- if section.settings.wholesale != blank -%}
+            <a href="mailto:{{ section.settings.email | strip | escape }}?subject={{ section.settings.wholesale | url_encode | replace: '+', '%20' }}">{{ section.settings.wholesale | escape }}</a>
+          {%- endif -%}
+        {%- endif -%}
+        {%- if section.settings.instagram != blank %}<a href="{{ section.settings.instagram }}">Instagram</a>{% endif -%}
+        {%- if section.settings.tiktok != blank %}<a href="{{ section.settings.tiktok }}">TikTok</a>{% endif -%}
+        {%- if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">{% if customer %}{{ 'general.account' | t }}{% else %}{{ 'general.log_in' | t }}{% endif %}</a>{% endif -%}
+      </div>
+    </div>
+
+    {% render 'logo-mark' %}
+
+    {%- if localization.available_countries.size > 1 or localization.available_languages.size > 1 -%}
+      {%- form 'localization', class: 'locale', data-locale: 'true' -%}
+        {%- if localization.available_countries.size > 1 -%}
+          <label for="locale-country">{{ 'general.country' | t }}
+            <select id="locale-country" name="country_code">
+              {%- for country in localization.available_countries -%}
+                <option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name }} ({{ country.currency.iso_code }})</option>
+              {%- endfor -%}
+            </select>
+          </label>
+        {%- endif -%}
+        {%- if localization.available_languages.size > 1 -%}
+          <label for="locale-language">{{ 'general.language' | t }}
+            <select id="locale-language" name="language_code">
+              {%- for language in localization.available_languages -%}
+                <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | capitalize }}</option>
+              {%- endfor -%}
+            </select>
+          </label>
+        {%- endif -%}
+        <noscript><button class="btn" type="submit"><span>{{ 'general.apply' | t }}</span></button></noscript>
+      {%- endform -%}
+    {%- endif -%}
+
+    {%- if shop.policies.size > 0 -%}
+      <nav class="policies" aria-label="{{ 'general.policies' | t | escape }}">
+        {%- for policy in shop.policies -%}
+          {%- if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif -%}
+        {%- endfor -%}
+      </nav>
+    {%- endif -%}
+
+    <div class="legal">
+      <p>{{ section.settings.legal | escape }}</p>
+      <p>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</p>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Keep one on you." },
+    { "type": "text", "id": "button", "label": "Button label", "default": "Shop the sticks" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Leave empty to jump to the shop on the home page." },
+    { "type": "header", "content": "Links" },
+    { "type": "text", "id": "menu_heading", "label": "Heading", "default": "Product" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "info": "Leave empty to list Night, Run, Hydrate and the Full Set." },
+    { "type": "header", "content": "Contact" },
+    { "type": "text", "id": "contact_heading", "label": "Heading", "default": "Contact" },
+    { "type": "text", "id": "email", "label": "Email", "default": "hello@sahsih.com" },
+    { "type": "text", "id": "wholesale", "label": "Wholesale link label", "default": "Wholesale enquiries" },
+    { "type": "url", "id": "instagram", "label": "Instagram" },
+    { "type": "url", "id": "tiktok", "label": "TikTok" },
+    { "type": "header", "content": "Small print" },
+    { "type": "textarea", "id": "legal", "label": "Text", "default": "Dietary supplement. Not intended to diagnose, treat, cure or prevent any disease. Not a licence to drink more than you would otherwise." }
+  ],
+  "enabled_on": { "groups": ["footer"] }
+}
+{% endschema %}

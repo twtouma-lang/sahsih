@@ -48,34 +48,36 @@ for name in LINES:
         f'<g transform="translate({x} 0)">{paths(words[name])}</g></symbol>'
     )
 
-art = []
-for p in sorted((SRC / "art").glob("*.webp")):
-    uri = data_uri(p)
-    prop = f"background-image:url({uri})" if p.stem == "foil-shade" else f"-webkit-mask-image:url({uri});mask-image:url({uri})"
-    art.append(f".a-{p.stem}{{{prop}}}")
 
-fonts = "\n".join([
-    font("Anton", "anton.woff2", "normal", 400),
-    font("Archivo", "archivo.woff2", "normal", "100 900"),
-    font("JetBrains Mono", "mono-italic.woff2", "italic", "100 800"),
-])
+if __name__ == "__main__":      # build_shopify.py uses the parts above
+    art = []
+    for p in sorted((SRC / "art").glob("*.webp")):
+        uri = data_uri(p)
+        prop = f"background-image:url({uri})" if p.stem == "foil-shade" else f"-webkit-mask-image:url({uri});mask-image:url({uri})"
+        art.append(f".a-{p.stem}{{{prop}}}")
 
-parts = {
-    "{{css}}": (SRC / "style.css").read_text().replace("{{fonts}}", fonts) + "\n" + "\n".join(art),
-    "{{icons}}": "".join(icon(p) for p in sorted((SRC / "icons").glob("*.svg"))),
-    "{{words}}": "".join(symbols),
-    "{{data:favicon.png}}": data_uri(SRC / "favicon.png"),
-    "{{js}}": re.sub(
-        r"\{\{data:([\w./-]+)\}\}",
-        lambda m: data_uri(SRC / m[1]),
-        (SRC / "main.js").read_text().replace(
-            "{{letters}}", json.dumps({k: words[k] for k in ("sahsih", *LINES)}, separators=(",", ":"))
+    fonts = "\n".join([
+        font("Anton", "anton.woff2", "normal", 400),
+        font("Archivo", "archivo.woff2", "normal", "100 900"),
+        font("JetBrains Mono", "mono-italic.woff2", "italic", "100 800"),
+    ])
+
+    parts = {
+        "{{css}}": (SRC / "style.css").read_text().replace("{{fonts}}", fonts) + "\n" + "\n".join(art),
+        "{{icons}}": "".join(icon(p) for p in sorted((SRC / "icons").glob("*.svg"))),
+        "{{words}}": "".join(symbols),
+        "{{data:favicon.png}}": data_uri(SRC / "favicon.png"),
+        "{{js}}": re.sub(
+            r"\{\{data:([\w./-]+)\}\}",
+            lambda m: data_uri(SRC / m[1]),
+            (SRC / "main.js").read_text().replace(
+                "{{letters}}", json.dumps({k: words[k] for k in ("sahsih", *LINES)}, separators=(",", ":"))
+            ),
         ),
-    ),
-}
+    }
 
-html = (SRC / "page.html").read_text()
-for key, value in parts.items():
-    html = html.replace(key, value)
-(ROOT / "index.html").write_text(html)
-print(f"index.html  {len(html) / 1e6:.2f} MB")
+    html = (SRC / "page.html").read_text()
+    for key, value in parts.items():
+        html = html.replace(key, value)
+    (ROOT / "index.html").write_text(html)
+    print(f"index.html  {len(html) / 1e6:.2f} MB")

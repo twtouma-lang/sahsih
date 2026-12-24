@@ -1,0 +1,21 @@
+<section class="sec about">
+  <div class="wrap">
+    {%- if section.settings.heading != blank %}<h2 data-reveal>{{ section.settings.heading | escape }}</h2>{% endif -%}
+    <div class="rte">{{ section.settings.text }}</div>
+    {%- if section.settings.button != blank and section.settings.link != blank %}<a class="btn" href="{{ section.settings.link }}"><span>{{ section.settings.button | escape }}</span></a>{% endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Text",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "A heading" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Shipping times, ingredients, questions and answers, or anything else.</p>" },
+    { "type": "text", "id": "button", "label": "Button label" },
+    { "type": "url", "id": "link", "label": "Button link" }
+  ],
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Text" }]
+}
+{% endschema %}

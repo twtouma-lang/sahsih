@@ -1,0 +1,16 @@
+{%- render 'configurator', line: settings.start_line, flavour: settings.start_flavour, size: 'box', heading: section.settings.heading, changes: section.settings.changes, seconds: section.settings.seconds -%}
+
+{% schema %}
+{
+  "name": "First screen",
+  "settings": [
+    { "type": "paragraph", "content": "The short text for Night, Run and Hydrate, the products and the flavour it opens on are in Theme settings." },
+    { "type": "text", "id": "heading", "label": "Order panel heading", "default": "Make it yours" },
+    { "type": "checkbox", "id": "changes", "label": "Change flavour and colours automatically", "default": true },
+    { "type": "range", "id": "seconds", "label": "Seconds between flavours", "min": 3, "max": 12, "step": 0.5, "unit": "s", "default": 4.5 }
+  ],
+  "limit": 1,
+  "enabled_on": { "templates": ["index"] },
+  "presets": [{ "name": "First screen" }]
+}
+{% endschema %}

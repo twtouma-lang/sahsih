@@ -1,0 +1,65 @@
+{%- liquid
+  capture this_line
+    render 'product-line', product: product
+  endcapture
+  assign this_line = this_line | strip
+  assign show = true
+  if request.page_type == 'product' and this_line == blank
+    assign show = false
+  endif
+  assign line = this_line | default: settings.start_line
+-%}
+{%- if show -%}
+<section class="sci" id="science">
+  <div class="sci-cut" aria-hidden="true" data-sci-art><i class="sci-art art a-{{ settings.start_flavour }}-{{ line }}"></i></div>
+  <div class="sci-in" aria-live="polite">
+    {%- for block in section.blocks -%}
+      <div data-for-line="{{ block.settings.line }}"{% if block.settings.line != line %} hidden{% endif %} {{ block.shopify_attributes }}>
+        <header><h2>{{ block.settings.heading | escape }}</h2><p>{{ block.settings.intro | escape }}</p></header>
+        <dl>
+          {%- for i in (1..3) -%}
+            {%- liquid
+              assign title_key = 'fact_' | append: i
+              assign text_key = 'fact_text_' | append: i
+            -%}
+            {%- if block.settings[title_key] != blank -%}
+              <div><dt>{{ block.settings[title_key] | escape }}</dt><dd>{{ block.settings[text_key] | escape }}</dd></div>
+            {%- endif -%}
+          {%- endfor -%}
+        </dl>
+      </div>
+    {%- endfor -%}
+    {%- if section.settings.fine != blank %}<p class="fine">{{ section.settings.fine | escape }}</p>{% endif -%}
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Science",
+  "settings": [
+    { "type": "textarea", "id": "fine", "label": "Small print", "default": "Full ingredients and allergen statement to be confirmed before launch.", "info": "Replace this with your ingredients and allergens before you open the store." }
+  ],
+  "blocks": [
+    {
+      "type": "line",
+      "name": "Line",
+      "settings": [
+        { "type": "select", "id": "line", "label": "Shown for", "default": "night", "options": [{ "value": "night", "label": "Night" }, { "value": "run", "label": "Run" }, { "value": "hydrate", "label": "Hydrate" }] },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Three jobs, one stick." },
+        { "type": "textarea", "id": "intro", "label": "Introduction" },
+        { "type": "text", "id": "fact_1", "label": "First point" },
+        { "type": "textarea", "id": "fact_text_1", "label": "First text" },
+        { "type": "text", "id": "fact_2", "label": "Second point" },
+        { "type": "textarea", "id": "fact_text_2", "label": "Second text" },
+        { "type": "text", "id": "fact_3", "label": "Third point" },
+        { "type": "textarea", "id": "fact_text_3", "label": "Third text" }
+      ]
+    }
+  ],
+  "max_blocks": 3,
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Science", "blocks": [{ "type": "line" }, { "type": "line", "settings": { "line": "run", "heading": "Made for runners." } }, { "type": "line", "settings": { "line": "hydrate", "heading": "Full of electrolytes." } }] }]
+}
+{% endschema %}

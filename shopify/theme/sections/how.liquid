@@ -1,0 +1,48 @@
+{%- liquid
+  capture this_line
+    render 'product-line', product: product
+  endcapture
+  assign this_line = this_line | strip
+  assign show = true
+  if request.page_type == 'product' and this_line == blank
+    assign show = false
+  endif
+  assign line = this_line | default: settings.start_line
+  assign ids = 'night,run,hydrate' | split: ','
+-%}
+{%- if show -%}
+<section class="sec how" id="when">
+  <div class="wrap how-in" data-how>
+    <h2 class="how-list" aria-label="{{ section.settings.title_1 | escape }} {{ section.settings.title_2 | escape }} {{ section.settings.title_3 | escape }}">
+      <span class="how-row"><b>{{ section.settings.title_1 | escape }}</b><i>{{ section.settings.text_1 | escape }}</i></span>
+      <span class="how-row"><b>{{ section.settings.title_2 | escape }}</b><i>{{ section.settings.text_2 | escape }}</i></span>
+      <span class="how-row"><b>{{ section.settings.title_3 | escape }}</b>
+        {%- for id in ids -%}
+          {%- assign key = 'when_' | append: id -%}
+          <i data-for-line="{{ id }}"{% if id != line %} hidden{% endif %}>{{ section.settings[key] | escape }}</i>
+        {%- endfor -%}
+      </span>
+    </h2>
+    <div class="demo" aria-hidden="true" data-demo><canvas></canvas></div>
+  </div>
+</section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Tear and squeeze",
+  "settings": [
+    { "type": "text", "id": "title_1", "label": "First heading", "default": "Tear it." },
+    { "type": "text", "id": "text_1", "label": "First text", "default": "Rip the top off. No scissors, no glass." },
+    { "type": "text", "id": "title_2", "label": "Second heading", "default": "Squeeze it." },
+    { "type": "text", "id": "text_2", "label": "Second text", "default": "15 g of soft jelly, straight from the stick. No water needed." },
+    { "type": "text", "id": "title_3", "label": "Third heading", "default": "Carry on." },
+    { "type": "text", "id": "when_night", "label": "Third text: Night", "default": "On the way out, between rounds or the morning after." },
+    { "type": "text", "id": "when_run", "label": "Third text: Run", "default": "Before you set off, on the move or at the finish." },
+    { "type": "text", "id": "when_hydrate", "label": "Third text: Hydrate", "default": "At your desk, on the beach or halfway through a flight." }
+  ],
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Tear and squeeze" }]
+}
+{% endschema %}

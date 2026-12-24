@@ -1,0 +1,16 @@
+<dialog class="cart" data-cart aria-labelledby="cart-title">
+  <div class="cart-in">
+    <header><h2 id="cart-title">{{ 'cart.title' | t }}</h2><button class="ico" type="button" data-close aria-label="{{ 'cart.close' | t | escape }}">{% render 'icon', name: 'x' %}</button></header>
+    <ul data-cart-list></ul>
+    <div class="cart-empty" data-cart-empty>
+      <p>{{ 'cart.empty' | t }}</p>
+      <button class="btn" type="button" data-close><span>{{ 'cart.pick' | t }}</span></button>
+    </div>
+    <form class="cart-foot" action="{{ routes.cart_url }}" method="post" data-cart-foot>
+      <ul class="cart-offers" data-cart-offers></ul>
+      <p><span>{{ 'cart.subtotal' | t }}</span><strong data-subtotal></strong></p>
+      <p class="cart-note">{% if cart.taxes_included %}{{ 'cart.shipping_note' | t }}{% else %}{{ 'cart.taxes_note' | t }}{% endif %}</p>
+      <button class="btn add" type="submit" name="checkout"><span>{{ 'cart.checkout' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
+    </form>
+  </div>
+</dialog>

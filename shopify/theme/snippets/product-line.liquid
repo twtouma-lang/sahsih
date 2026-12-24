@@ -1,0 +1,24 @@
+{%- comment -%}
+  Which of the three lines a product is: night, run, hydrate, or nothing for any other product.
+  Usage: {% capture line %}{% render 'product-line', product: product %}{% endcapture %} then strip it.
+{%- endcomment -%}
+{%- liquid
+  assign ids = 'night,run,hydrate' | split: ','
+  for id in ids
+    if product.id == blank
+      break
+    endif
+    assign key = 'product_' | append: id
+    assign handle = 'sahsih-' | append: id
+    assign chosen = settings[key]
+    if chosen != blank
+      if chosen.id == product.id
+        echo id
+        break
+      endif
+    elsif product.handle == handle
+      echo id
+      break
+    endif
+  endfor
+-%}

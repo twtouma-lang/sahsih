@@ -1,0 +1,57 @@
+{%- comment -%}
+  Looks up one flavour of one line.
+  line: night | run | hydrate
+  slot: berry | mango | pineapple | watermelon | citrus | set
+  want: price | was | url | id | available
+  Until the products exist, the price shows the launch price as a placeholder and the rest is empty.
+{%- endcomment -%}
+{%- liquid
+  assign key = 'product_' | append: line
+  assign handle = 'sahsih-' | append: line
+  assign item = settings[key]
+  if item == blank
+    assign item = all_products[handle]
+  endif
+  assign found = false
+  if item.id != blank
+    for v in item.variants
+      capture this_slot
+        render 'variant-slot', variant: v
+      endcapture
+      assign this_slot = this_slot | strip
+      if this_slot == slot
+        assign found = true
+        case want
+          when 'price'
+            echo v.price | money
+          when 'was'
+            if v.compare_at_price > v.price
+              echo v.compare_at_price | money
+            endif
+          when 'url'
+            echo item.url | append: '?variant=' | append: v.id
+          when 'id'
+            echo v.id
+          when 'available'
+            echo v.available
+        endcase
+        break
+      endif
+    endfor
+  endif
+  unless found
+    if want == 'price'
+      if slot == 'set'
+        echo 10500 | money
+      else
+        echo 2400 | money
+      endif
+    elsif want == 'url'
+      if item.id != blank
+        echo item.url
+      else
+        echo routes.root_url
+      endif
+    endif
+  endunless
+-%}

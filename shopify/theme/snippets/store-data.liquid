@@ -1,0 +1,75 @@
+{%- comment -%} What theme.js needs to know: products, prices, addresses and texts. {%- endcomment -%}
+{%- liquid
+  assign ids = 'night,run,hydrate' | split: ','
+  assign flavours = 'berry,mango,pineapple,watermelon,citrus' | split: ','
+-%}
+<script type="application/json" id="sahsih-data">
+{
+  "design": {{ request.design_mode | json }},
+  "page": {{ request.page_type | json }},
+  "money": {{ 123456 | money | strip_html | json }},
+  "count": {{ cart.item_count | json }},
+  "routes": { "cart": {{ routes.cart_url | json }}, "add": {{ routes.cart_add_url | json }}, "change": {{ routes.cart_change_url | json }} },
+  "squeeze": { "pack": {{ 'squeeze-pack.webp' | asset_url | json }}, "jelly": {{ 'squeeze-jelly.webp' | asset_url | json }} },
+  "flavours": { {% for f in flavours %}{%- assign name = 'flavours.' | append: f %}{{ f | json }}: {{ name | t | json }}{% unless forloop.last %}, {% endunless %}{% endfor %} },
+  "lines": {
+    {%- for id in ids -%}
+      {%- liquid
+        assign key = 'product_' | append: id
+        assign handle = 'sahsih-' | append: id
+        assign desc = 'desc_' | append: id
+        assign name = 'lines.' | append: id
+        assign item = settings[key]
+        if item == blank
+          assign item = all_products[handle]
+        endif
+        assign used = ','
+      %}
+      {{ id | json }}: {
+        "name": {{ name | t | json }},
+        "desc": {{ settings[desc] | json }},
+        "url": {% if item.id != blank %}{{ item.url | json }}{% else %}null{% endif %},
+        "variants": {
+          {%- if item.id != blank -%}
+            {%- for v in item.variants -%}
+              {%- capture slot %}{% render 'variant-slot', variant: v %}{% endcapture -%}
+              {%- assign slot = slot | strip -%}
+              {%- assign mark = ',' | append: slot | append: ',' -%}
+              {%- if slot != blank -%}
+                {%- unless used contains mark -%}
+                  {%- if used != ',' %},{% endif %}
+                  {{ slot | json }}: { "id": {{ v.id | json }}, "price": {{ v.price | json }}, "was": {{ v.compare_at_price | default: 0 | json }}, "ok": {{ v.available | json }} }
+                  {%- assign used = used | append: slot | append: ',' -%}
+                {%- endunless -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif %}
+        }
+      }{% unless forloop.last %},{% endunless %}
+    {%- endfor %}
+  },
+  "text": {
+    "add": {{ 'product.add' | t | json }},
+    "sold_out": {{ 'product.sold_out' | t | json }},
+    "unavailable": {{ 'product.unavailable' | t | json }},
+    "connect": {{ 'product.connect' | t | json }},
+    "error": {{ 'cart.error' | t | json }},
+    "box": {{ 'product.box_of_10' | t | json }},
+    "all_boxes": {{ 'product.all_boxes' | t | json }},
+    "all_flavours": {{ 'product.all_flavours' | t | json }},
+    "full_set": {{ 'product.full_set' | t | json }},
+    "box_detail": {{ 'cart.box_detail' | t | json }},
+    "set_detail": {{ 'cart.set_detail' | t | json }},
+    "addon": {{ 'product.addon' | t: flavour: '[flavour]' | json }},
+    "added": {{ 'cart.added' | t: item: '[item]' | json }},
+    "added_more": {{ 'cart.added_more' | t: item: '[item]', count: '[count]' | json }},
+    "quick": {{ 'product.quick_add' | t: item: '[item]' | json }},
+    "make_yours": {{ 'product.make_yours' | t: item: '[item]' | json }},
+    "fewer": {{ 'cart.fewer' | t: item: '[item]' | json }},
+    "more": {{ 'cart.more' | t: item: '[item]' | json }},
+    "remove": {{ 'cart.remove' | t: item: '[item]' | json }},
+    "pause": {{ 'general.pause' | t | json }},
+    "play": {{ 'general.play' | t | json }}
+  }
+}
+</script>

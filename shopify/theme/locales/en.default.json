@@ -1,0 +1,119 @@
+{
+  "general": {
+    "skip": "Skip to content",
+    "home": "Sahsih home",
+    "main_menu": "Main menu",
+    "menu": "Menu",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "account": "Your account",
+    "log_in": "Log in",
+    "country": "Country and currency",
+    "language": "Language",
+    "apply": "Apply",
+    "policies": "Store policies",
+    "page": "Page {{ page }}",
+    "page_of": "Page {{ page }} of {{ pages }}",
+    "pages": "Pages",
+    "previous_page": "Previous page",
+    "next_page": "Next page",
+    "back_home": "Back to the start",
+    "pause": "Pause the changing colours",
+    "play": "Play the changing colours"
+  },
+  "lines": {
+    "night": "Night",
+    "run": "Run",
+    "hydrate": "Hydrate"
+  },
+  "flavours": {
+    "berry": "Berry",
+    "mango": "Mango",
+    "pineapple": "Pineapple",
+    "watermelon": "Watermelon",
+    "citrus": "Citrus"
+  },
+  "product": {
+    "choose": "Choose your Sahsih",
+    "line": "Product line",
+    "flavours": "Flavours",
+    "previous": "Previous flavour",
+    "next": "Next flavour",
+    "size": "Size",
+    "box": "Box",
+    "box_sticks": "10 sticks",
+    "full_set": "Full Set",
+    "set_sticks": "50 sticks",
+    "the_full_set": "The Full Set",
+    "box_of_10": "box of 10",
+    "all_boxes": "all five boxes",
+    "all_flavours": "All five flavours",
+    "addon": "Add a box of {{ flavour }} from",
+    "add": "Add",
+    "add_to_cart": "Add to cart",
+    "sold_out": "Sold out",
+    "from": "From {{ price }}",
+    "one_fewer": "One fewer",
+    "one_more": "One more",
+    "make_yours": "Make Sahsih {{ item }} yours",
+    "quick_add": "Add a box of {{ item }} to cart",
+    "unavailable": "This one isn’t on sale yet",
+    "connect": "Import the products first, see Theme settings > Products"
+  },
+  "cart": {
+    "title": "Your cart",
+    "button": "Cart",
+    "close": "Close cart",
+    "empty": "Nothing in here yet.",
+    "pick": "Pick a flavour",
+    "subtotal": "Subtotal",
+    "taxes_note": "Taxes and shipping are calculated at checkout.",
+    "shipping_note": "Taxes included. Shipping is calculated at checkout.",
+    "checkout": "Checkout",
+    "update": "Update cart",
+    "quantity": "Quantity",
+    "added": "{{ item }} added to your cart",
+    "added_more": "{{ item }} + {{ count }} more added to your cart",
+    "fewer": "One fewer {{ item }}",
+    "more": "One more {{ item }}",
+    "remove": "Remove {{ item }}",
+    "box_detail": "Box of 10 sticks",
+    "set_detail": "5 boxes, 50 sticks",
+    "error": "That didn’t work. Please try again."
+  },
+  "collection": {
+    "all": "Collections",
+    "sort": "Sort by",
+    "empty": "No products here yet."
+  },
+  "contact": {
+    "name": "Name",
+    "email": "Email",
+    "message": "Message",
+    "send": "Send"
+  },
+  "blog": {
+    "empty": "No posts yet.",
+    "back": "All posts"
+  },
+  "search": {
+    "title": "Search",
+    "label": "What are you looking for?",
+    "button": "Search",
+    "results": {
+      "zero": "Nothing found.",
+      "one": "{{ count }} result",
+      "other": "{{ count }} results"
+    }
+  },
+  "password": {
+    "label": "Password",
+    "enter": "Enter"
+  },
+  "gift_card": {
+    "title": "Gift card",
+    "expired": "This gift card has expired.",
+    "expires": "Valid until {{ date }}",
+    "shop": "Shop the sticks"
+  }
+}

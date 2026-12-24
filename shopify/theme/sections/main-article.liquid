@@ -1,0 +1,14 @@
+<article class="page">
+  <div class="wrap">
+    <h1>{{ article.title | escape }}</h1>
+    <p class="date">{{ article.published_at | time_tag: format: 'date' }}</p>
+    {%- if article.image %}<div class="article-pic">{{ article.image | image_url: width: 1800 | image_tag: sizes: '(min-width: 1400px) 1256px, 92vw', widths: '500,900,1300,1800', alt: article.image.alt }}</div>{% endif -%}
+    <div class="rte">{{ article.content }}</div>
+    <a class="btn" href="{{ blog.url }}"><span>{{ 'blog.back' | t }}</span></a>
+  </div>
+</article>
+<script type="application/ld+json">{{ article | structured_data }}</script>
+
+{% schema %}
+{ "name": "Blog post", "settings": [], "enabled_on": { "templates": ["article"] } }
+{% endschema %}

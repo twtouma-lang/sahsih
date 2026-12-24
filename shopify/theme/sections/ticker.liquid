@@ -1,0 +1,14 @@
+{%- assign names = 'c-night,c-run,c-hydrate' | split: ',' -%}
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+  {%- for i in (1..4) -%}{%- for name in names -%}{% render 'word', name: name %}{%- endfor -%}{%- endfor -%}
+</div></div>
+
+{% schema %}
+{
+  "name": "Moving logo strip",
+  "settings": [{ "type": "paragraph", "content": "The names of the three lines, in the logo lettering." }],
+  "limit": 1,
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Moving logo strip" }]
+}
+{% endschema %}

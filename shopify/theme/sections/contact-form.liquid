@@ -1,0 +1,24 @@
+<section class="contact">
+  <div class="wrap">
+    {%- form 'contact', id: 'contact-form', class: 'contact-form' -%}
+      {%- if form.posted_successfully? -%}
+        <p class="lead" role="status">{{ section.settings.thanks | escape }}</p>
+      {%- else -%}
+        {%- if form.errors %}<div class="form-errors" role="alert">{{ form.errors | default_errors }}</div>{% endif -%}
+        <label class="field" for="contact-name">{{ 'contact.name' | t }}<input id="contact-name" type="text" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"></label>
+        <label class="field" for="contact-email">{{ 'contact.email' | t }}<input id="contact-email" type="email" name="contact[email]" autocomplete="email" required value="{{ form.email | default: customer.email | escape }}"></label>
+        <label class="field" for="contact-body">{{ 'contact.message' | t }}<textarea id="contact-body" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea></label>
+        <button class="btn" type="submit"><span>{{ 'contact.send' | t }}</span></button>
+      {%- endif -%}
+    {%- endform -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "settings": [{ "type": "text", "id": "thanks", "label": "Text after sending", "default": "Thanks. We have your message and will reply by email." }],
+  "disabled_on": { "groups": ["header", "footer"] },
+  "presets": [{ "name": "Contact form" }]
+}
+{% endschema %}

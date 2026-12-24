@@ -1,0 +1,14 @@
+{%- comment -%} A link from the editor, or a jump to a part of the home page. {%- endcomment -%}
+{%- liquid
+  if link != blank
+    echo link
+  elsif jump != blank and jump != 'none'
+    if request.page_type != 'index'
+      echo routes.root_url
+    endif
+    echo '#'
+    echo jump
+  else
+    echo routes.all_products_collection_url
+  endif
+-%}

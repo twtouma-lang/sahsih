@@ -1,0 +1,70 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-product",
+      "settings": {}
+    },
+    "how": {
+      "type": "how",
+      "settings": {}
+    },
+    "science": {
+      "type": "science",
+      "blocks": {
+        "night": {
+          "type": "line",
+          "settings": {
+            "line": "night",
+            "heading": "Three jobs, one stick.",
+            "intro": "A big night costs you fluids, salts and B vitamins, and gives your liver extra work. Night is built around that.",
+            "fact_1": "Milk thistle",
+            "fact_text_1": "The classic botanical for liver support, and the headline ingredient in every stick.",
+            "fact_2": "Electrolytes",
+            "fact_text_2": "The salts a night out takes off you, without a pint of liquid you can’t face.",
+            "fact_3": "B1, B6, B12",
+            "fact_text_3": "The vitamins that run low after a late one. The least glamorous part, and the most useful."
+          }
+        },
+        "run": {
+          "type": "line",
+          "settings": {
+            "line": "run",
+            "heading": "Made for runners.",
+            "intro": "Most of a run happens a long way from a kitchen. Run is made to be taken on the move.",
+            "fact_1": "One hand",
+            "fact_text_1": "Tear it, squeeze it, keep your pace. There is nothing to mix and nothing to unscrew.",
+            "fact_2": "No water",
+            "fact_text_2": "Soft jelly goes down on its own, wherever the next tap happens to be.",
+            "fact_3": "Pocket size",
+            "fact_text_3": "15 g and flat, so it fits a shorts pocket or a running belt."
+          }
+        },
+        "hydrate": {
+          "type": "line",
+          "settings": {
+            "line": "hydrate",
+            "heading": "Full of electrolytes.",
+            "intro": "Sweat takes salts as well as water. Hydrate puts the salts first.",
+            "fact_1": "Electrolytes",
+            "fact_text_1": "The minerals you lose when you sweat, such as sodium and potassium. They are the point of this stick.",
+            "fact_2": "Soft jelly",
+            "fact_text_2": "No tablet to dissolve, and no salty drink to finish.",
+            "fact_3": "Any time",
+            "fact_text_3": "Take one whenever the day runs hot, and drink water alongside it as you normally would."
+          }
+        }
+      },
+      "block_order": [
+        "night",
+        "run",
+        "hydrate"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "how",
+    "science"
+  ]
+}

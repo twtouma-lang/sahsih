@@ -1,0 +1,33 @@
+{%- layout none -%}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}" data-line="{{ settings.start_line }}" data-flavour="{{ settings.start_flavour }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ 'gift_card.title' | t }} - {{ shop.name }}</title>
+    <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
+    {% render 'art-styles' %}
+    {{ 'theme.css' | asset_url | stylesheet_tag }}
+    {{ content_for_header }}
+  </head>
+  <body class="page-gift-card">
+    {% render 'symbols' %}
+    <main class="gate">
+      <h1 aria-label="{{ shop.name | escape }}"><svg viewBox="0 0 1561 695" aria-hidden="true"><use href="#w-sahsih"/></svg></h1>
+      <p class="gift-sum">{{ gift_card.balance | money }}</p>
+      {%- if gift_card.enabled == false or gift_card.expired -%}
+        <p class="lead">{{ 'gift_card.expired' | t }}</p>
+      {%- elsif gift_card.expires_on -%}
+        <p>{{ 'gift_card.expires' | t: date: gift_card.expires_on }}</p>
+      {%- endif -%}
+      <p class="gift-code">{{ gift_card.code | format_code }}</p>
+      <div id="qr-code" data-code="{{ gift_card.qr_identifier }}"></div>
+      <a class="btn" href="{{ shop.url }}"><span>{{ 'gift_card.shop' | t }}</span></a>
+    </main>
+    <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', () => { const el = document.getElementById('qr-code'); if (window.QRCode) new QRCode(el, { text: el.dataset.code, width: 140, height: 140 }); });
+    </script>
+  </body>
+</html>

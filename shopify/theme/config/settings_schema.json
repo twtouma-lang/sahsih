@@ -1,0 +1,132 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Sahsih",
+    "theme_version": "1.0.0",
+    "theme_author": "Sahsih",
+    "theme_documentation_url": "https://help.shopify.com/manual/online-store/themes",
+    "theme_support_url": "https://support.shopify.com/"
+  },
+  {
+    "name": "Products",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Each line is one product with six variants: Berry, Mango, Pineapple, Watermelon, Citrus and Full Set. Import sahsih-products.csv and they are found by themselves. Pick a product here only if yours has a different address."
+      },
+      {
+        "type": "header",
+        "content": "Sahsih Night"
+      },
+      {
+        "type": "product",
+        "id": "product_night",
+        "label": "Product"
+      },
+      {
+        "type": "textarea",
+        "id": "desc_night",
+        "label": "Short text in the first screen",
+        "default": "For hangovers. Milk thistle, electrolytes and B vitamins in one 15 g jelly stick."
+      },
+      {
+        "type": "header",
+        "content": "Sahsih Run"
+      },
+      {
+        "type": "product",
+        "id": "product_run",
+        "label": "Product"
+      },
+      {
+        "type": "textarea",
+        "id": "desc_run",
+        "label": "Short text in the first screen",
+        "default": "For runners. One 15 g jelly stick that fits a shorts pocket and needs no water."
+      },
+      {
+        "type": "header",
+        "content": "Sahsih Hydrate"
+      },
+      {
+        "type": "product",
+        "id": "product_hydrate",
+        "label": "Product"
+      },
+      {
+        "type": "textarea",
+        "id": "desc_hydrate",
+        "label": "Short text in the first screen",
+        "default": "Full of electrolytes. One 15 g jelly stick for hot days, long flights and hard training."
+      }
+    ]
+  },
+  {
+    "name": "Colours",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The colours follow the flavour and the line. This is what the store opens on."
+      },
+      {
+        "type": "select",
+        "id": "start_line",
+        "label": "Line",
+        "default": "night",
+        "options": [
+          {
+            "value": "night",
+            "label": "Night"
+          },
+          {
+            "value": "run",
+            "label": "Run"
+          },
+          {
+            "value": "hydrate",
+            "label": "Hydrate"
+          }
+        ]
+      },
+      {
+        "type": "select",
+        "id": "start_flavour",
+        "label": "Flavour",
+        "default": "berry",
+        "options": [
+          {
+            "value": "berry",
+            "label": "Berry"
+          },
+          {
+            "value": "mango",
+            "label": "Mango"
+          },
+          {
+            "value": "pineapple",
+            "label": "Pineapple"
+          },
+          {
+            "value": "watermelon",
+            "label": "Watermelon"
+          },
+          {
+            "value": "citrus",
+            "label": "Citrus"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Browser icon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Browser icon",
+        "info": "Leave empty to use the SAHSIH logo."
+      }
+    ]
+  }
+]

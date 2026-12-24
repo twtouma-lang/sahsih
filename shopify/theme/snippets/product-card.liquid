@@ -1,0 +1,40 @@
+{%- comment -%} One product in a grid. The three lines show their pack, anything else shows its photo. {%- endcomment -%}
+{%- liquid
+  capture card_line
+    render 'product-line', product: item
+  endcapture
+  assign card_line = card_line | strip
+  case card_line
+    when 'night'
+      assign card_flavour = 'berry'
+    when 'run'
+      assign card_flavour = 'citrus'
+    when 'hydrate'
+      assign card_flavour = 'watermelon'
+  endcase
+  assign item_price = item.price | money
+-%}
+<article class="tile"{% if card_line != blank %} data-line="{{ card_line }}" data-flavour="{{ card_flavour }}"{% endif %}>
+  <a href="{{ item.url }}">
+    <div class="tile-pic">
+      {%- if card_line != blank -%}
+        <div class="duo" data-pack="duo {{ card_line }} {{ card_flavour }}" aria-hidden="true"></div>
+      {%- elsif item.featured_image -%}
+        {{ item.featured_image | image_url: width: 900 | image_tag: loading: 'lazy', sizes: '(min-width: 1100px) 400px, (min-width: 700px) 45vw, 92vw', widths: '300,450,600,900', alt: item.featured_image.alt }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'tile-none' }}
+      {%- endif -%}
+    </div>
+    <div class="tile-foot">
+      <h3>{{ item.title | escape }}</h3>
+      <p>
+        {%- if item.available -%}
+          {%- if item.price_varies %}{{ 'product.from' | t: price: item_price }}{% else %}{{ item_price }}{% endif -%}
+          {%- if item.compare_at_price > item.price %} <s>{{ item.compare_at_price | money }}</s>{% endif -%}
+        {%- else -%}
+          {{ 'product.sold_out' | t }}
+        {%- endif -%}
+      </p>
+    </div>
+  </a>
+</article>
