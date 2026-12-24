@@ -10,7 +10,9 @@ five flavours:
 Every few seconds the page moves on to the next flavour by itself, and all the
 colours, the pack and the stick change with it. Visitors can still pick a line or a
 flavour, and the one they pick stays while they are at the top of the page. A pause
-button sits next to the flavours. Every shape and movement follows the 12.5 degree lean of the logo.
+button sits next to the flavours. In the first screen a change is one leaning edge that
+sweeps across the page (`sweep` in `main.js`); further down the colours melt over
+(`melt`). Browsers without view transitions melt everywhere. Every shape and movement follows the 12.5 degree lean of the logo.
 
 `index.html` is the finished site. It is a single self-contained file (fonts,
 images, styles and script are all inside it), so it opens by double-clicking and

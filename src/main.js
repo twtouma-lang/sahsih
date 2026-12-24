@@ -67,7 +67,7 @@ root.classList.add('js');
 
 /* The logo leans 12.5 degrees. Everything that moves, moves along that lean. */
 const LEAN = 0.2217;
-const OUT = 'cubic-bezier(.12,.9,.2,1)', IN = 'cubic-bezier(.7,0,.9,.35)', SNAP = 'cubic-bezier(.2,1.25,.3,1)';
+const OUT = 'cubic-bezier(.12,.9,.2,1)';
 const along = (pct) => `translate(${(pct * LEAN).toFixed(2)}px, ${-pct}px)`;
 
 /* ---- the packs ---- */
@@ -139,52 +139,40 @@ function letters(ids) {
   ids.forEach((id) => { WORDS[id].d.forEach((d) => out.push(`<g transform="translate(${x} 0)"><path d="${d}"/></g>`)); x += WORDS[id].w - 30; });
   return `<svg viewBox="0 0 ${x + 30} 695" aria-hidden="true">${out.join('')}</svg>`;
 }
-function setWord(animate) {
-  word.setAttribute('aria-label', `Sahsih ${lineOf(line).name}`);
-  const old = $$('svg', word); old.slice(0, -1).forEach((n) => n.remove());
-  const prev = old.at(-1);
-  word.insertAdjacentHTML('beforeend', letters(phone.matches ? [line] : ['sahsih', line]));
-  const next = word.lastElementChild;
-  if (!animate || calm.matches) { prev?.remove(); return; }
-  if (prev) {
-    $$('path', prev).forEach((p, i) => p.animate([{ transform: 'none' }, { transform: along(730) }], { duration: 460, delay: i * 20, easing: OUT, fill: 'forwards' }));
-    setTimeout(() => prev.remove(), 800);
-  }
-  $$('path', next).forEach((p, i) => p.animate([{ transform: along(-730) }, { transform: 'none' }], { duration: prev ? 460 : 620, delay: prev ? 40 + i * 20 : 80 + i * 42, easing: OUT, fill: 'backwards' }));
+function setWord() {
+  const made = `${line} ${phone.matches}`; if (word.dataset.made === made) return;
+  word.dataset.made = made; word.setAttribute('aria-label', `Sahsih ${lineOf(line).name}`);
+  word.innerHTML = letters(phone.matches ? [line] : ['sahsih', line]);
 }
-function kickWord() { // same line, new flavour: the letters hop along their own lean
-  if (calm.matches) return;
-  $$('svg:last-child path', word).forEach((p, i) => p.animate([{ transform: 'none' }, { transform: along(74), offset: .3 }, { transform: 'none' }], { duration: 460, delay: i * 26, easing: OUT }));
-}
+const hero = $('#hero');
 
-/* ---- hero: background changes as seven leaning bars, like the stems of the logo ---- */
-const hero = $('#hero'), shutter = $('[data-shutter]');
-let shutterEnd;
-function closeShutter(from) {
-  clearTimeout(shutterEnd); shutter.replaceChildren();
-  if (calm.matches) { hero.style.backgroundColor = ''; return; }
-  hero.style.backgroundColor = from;
-  shutter.innerHTML = '<i></i>'.repeat(7);
-  [...shutter.children].forEach((b, i) => b.animate([{ transform: 'translateY(101%)' }, { transform: 'none' }], { duration: 380, delay: i * 38, easing: OUT, fill: 'backwards' }));
-  shutterEnd = setTimeout(() => { hero.style.backgroundColor = ''; shutter.replaceChildren(); }, 700);
-}
-
-/* A new line can go from dark to pale. Each piece of text keeps its old colour until the bar behind it has passed. */
-const held = new Map();
-const letGo = (el) => { clearTimeout(held.get(el)); held.delete(el); el.style.color = ''; };
-function holdColours() {
-  if (calm.matches) return () => {};
-  [...held.keys()].forEach(letGo);
-  const list = [...$$('.nav-logo,.nav-links,.nav .ico,.name > span,.desc > span,.price,.picker .ico,.thumbs button,.stage + .tabs label'), word.lastElementChild].filter(Boolean);
-  const old = list.map((el) => [el, getComputedStyle(el).color, el.getBoundingClientRect()]);
-  return () => old.forEach(([el, color, r]) => {
-    if (el === word.firstElementChild) { el.style.color = color; return; }
-    if (el.matches('label') && $('input', el).checked) return;
-    const x = (r.left + r.width / 2 + (r.top / innerHeight - .5) * -innerHeight * LEAN) / innerWidth;
-    el.style.color = color; held.set(el, setTimeout(letGo, 35 + clamp01(x) * 228 + (1 - r.top / innerHeight) * 80, el));
+/* ---- a change is one sweep ----
+   The browser holds a picture of the old page while the new one is put together behind it, then a single leaning
+   edge wipes across. Colours, words, box and stick all change exactly where the edge is, so nothing can fall out of step. */
+let sweeping = null, again = null;
+function sweep(paint, dir) {
+  if (sweeping) { again = [paint, dir]; sweeping.hurry(); return; }     // quick clicks: finish this one fast, then go to the last choice
+  if (calm.matches || document.hidden) { paint(); return; }
+  if (!document.startViewTransition) { melt(paint); return; }           // older browsers
+  const me = sweeping = { fast: false, run: null, hurry() { me.fast = true; me.run?.updatePlaybackRate(4); } };
+  const done = () => {
+    if (sweeping !== me) return;
+    me.run?.cancel(); sweeping = null;
+    if (again) { const next = again; again = null; sweep(...next); } else printAhead();
+  };
+  press.ready(line, flavour).then(() => {
+    const change = document.startViewTransition(paint);
+    change.ready.then(() => {
+      const w = innerWidth, h = innerHeight * 1.25, l = h * LEAN, far = w + l + 4, px = (...p) => `polygon(${p.map((v) => `${v.toFixed(1)}px`).join(' ').replace(/(\S+ \S+) /g, '$1,')})`;
+      const edge = dir < 0 ? (x) => px(x, 0, far + l, 0, far + l, h, x - l, h) : (x) => px(-l - 4, 0, x, 0, x - l, h, -l - 4, h);
+      me.run = root.animate({ clipPath: dir < 0 ? [edge(far), edge(-4)] : [edge(-4), edge(far)] }, { duration: 900, easing: 'cubic-bezier(.42,.02,.34,1)', fill: 'both', pseudoElement: '::view-transition-new(root)' });
+      if (me.fast) me.hurry();
+    }).catch(() => {});
+    change.finished.then(done, done);
   });
 }
-const clamp01 = (n) => Math.min(1, Math.max(0, n));
+// scrolling must never have to wait for a sweep
+let scrolled = -1e4; ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { scrolled = performance.now(); sweeping?.hurry(); }, { passive: true }));
 
 /* ---- the hero prints are painted to canvas, so a side is finished before it turns into view (as live HTML it could flash empty) ---- */
 const press = (() => {
@@ -283,18 +271,17 @@ const press = (() => {
   return { load, ink, mix, css, has, ready, label, stick, copy, get, ahead };
 })();
 
-/* ---- hero: the box turns to the new print, the stick is swapped along its length ---- */
+/* ---- hero: the box and the loose stick ---- */
 const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]');
 const turners = $$('.spin', stage);         // the box, plus the flat shapes behind it that make its shadow
-const REST = -29, ROWS = [4, 3, 2, 1, 0], rowAt = (row) => `--z:${19 - row * 9.5};--a:${row};--b:${4 - row}`;
-let turn = 0;
+const REST = -29, ROWS = [4, 3, 2, 1, 0], rowAt = (row) => `--z:${19 - row * 9.5};--a:${row}`;
 const turnTo = (extra) => turners.forEach((t) => { t.style.transform = angle(extra); });
 spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
   ${[0, 1].map((back) => ROWS.map((row) => `<div class="slot" data-back="${back}" style="${rowAt(row)};--turn:${back * 180}deg"></div>`).join('')).join('')}
   ${[0, 1].map((end) => `<div class="edge e${end}">${ROWS.map((row) => `<i style="${rowAt(row)}"></i>`).join('')}</div>`).join('')}
-  <div class="core"><i class="f0"></i><i class="f1"></i><i class="s0"></i><i class="s1"></i></div>
   <div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div>`;
-const angle = (extra = 0) => `rotateX(-11deg) rotateY(${turn * 180 + REST + extra}deg)`;
+lean.innerHTML = '<div class="loose"><i class="cast"></i><i class="gap"></i></div>';
+const angle = (extra = 0) => `rotateX(-11deg) rotateY(${REST + extra}deg)`;
 const unitPx = () => parseFloat(getComputedStyle(spin).width) / 100 * Math.min(devicePixelRatio, 2.5);
 function paint(el, c) { el.replaceChildren(c); el.dataset.f = flavour; el.dataset.print = `${line}-${flavour}`; }
 function paintSide(side, k, as = (c) => c) {
@@ -303,99 +290,64 @@ function paintSide(side, k, as = (c) => c) {
   $$(`.slot[data-back="${side}"]`, spin).forEach((s, i) => put(s, 'pair', i)); $$(`.e${side} i`, spin).forEach((s, i) => put(s, 'edge', i));
 }
 function paintPack() {
-  const k = unitPx(); paintSide(turn & 1, k);       // only the side that comes into view: the old one keeps its print until it is gone
-  [$('.core', spin), ...$$('.wall', spin)].forEach((s) => { s.dataset.f = flavour; });
-  const loose = lean.lastElementChild; if (loose) { $('canvas', loose)?.remove(); loose.append(press.get('stick', line, flavour, k)); loose.dataset.print = `${line}-${flavour}`; }
+  const k = unitPx(); if (!k) return;
+  paintSide(0, k); paintSide(1, k, press.copy);
+  $$('.wall', spin).forEach((s) => { s.dataset.f = flavour; });
+  const loose = lean.firstElementChild; loose.dataset.print = `${line}-${flavour}`;
+  $('canvas', loose)?.remove(); loose.append(press.get('stick', line, flavour, k));
 }
-let aheadTimer;
-function printAhead() {          // the far side, in case someone drags the box round; then the next and previous flavour, and this flavour in the other two lines
-  paintSide(1 - (turn & 1), unitPx(), press.copy);
+function printAhead() {          // the next and previous flavour, and this flavour in the other two lines
   const i = FLAVOURS.findIndex((f) => f.id === flavour), at = (d) => FLAVOURS[(i + d + FLAVOURS.length) % FLAVOURS.length].id;
   press.ahead([[line, at(1)], [line, at(-1)], ...LINES.filter((l) => l.id !== line).map((l) => [l.id, flavour])], unitPx());
 }
-function setPack(dir) {
-  turn += dir;
-  const old = $$('.loose', lean); old.slice(0, -1).forEach((n) => n.remove());
-  const prev = old.at(-1);
-  lean.insertAdjacentHTML('beforeend', '<div class="loose"><i class="cast"></i><i class="gap"></i></div>');
-  paintPack();
-  if (!press.has(`${flavour}-${line}`, `${flavour}-stick`, 'foil-shade')) { const l = line, f = flavour; press.ready(l, f).then(() => { if (l === line && f === flavour) paintPack(); }); }
-  turners.forEach((t) => t.classList.toggle('flip', !!(turn & 1)));   // the rows trade heights on the way round, so the tall ones always end up at the back
-  turnTo();
-  clearTimeout(aheadTimer); aheadTimer = setTimeout(printAhead, 1100);
-  if (!dir || calm.matches) { prev?.remove(); return; }
-  prev?.animate([{ transform: 'none' }, { transform: 'translateY(-150vh)' }], { duration: 340, easing: IN, fill: 'forwards' }).finished.then(() => prev.remove(), () => {});
-  // the next stick rises out of the line the box stands on, so it never crosses the picker
-  lean.lastElementChild.animate([{ transform: 'translateY(107%)' }, { transform: 'none' }], { duration: 560, delay: 230, easing: OUT, fill: 'backwards' });
-}
 let sized; new ResizeObserver(() => { clearTimeout(sized); sized = setTimeout(paintPack, 160); }).observe(spin);
 
-function swapText(el, text, dir, delay) {
-  const old = $$(':scope > span', el); old.slice(0, -1).forEach((n) => n.remove());
-  const prev = old.at(-1), next = document.createElement('span');
-  if (prev?.textContent === text) return;
-  next.textContent = text; el.append(next);
-  if (!prev) return;
-  if (calm.matches || !dir) { prev.remove(); return; }
-  prev.setAttribute('aria-hidden', 'true');
-  const h = el.offsetHeight + 6;
-  prev.animate([{ transform: 'none' }, { transform: along(h) }], { duration: 220, delay: delay * .4, easing: IN, fill: 'forwards' }).onfinish = () => prev.remove();
-  next.animate([{ transform: along(-h) }, { transform: 'none' }], { duration: 480, delay: 200 + delay, easing: OUT, fill: 'backwards' });
-}
-
-let shelfTimer;
-function show(next, dir, byItself = false) {
-  const newLine = next.line && next.line !== line, newFlavour = next.flavour && next.flavour !== flavour;
-  if (dir && !newLine && !newFlavour) return;
-  if (dir && !byItself) cycle.hold();
-  const move = vis.hero ? dir : 0;                 // nothing in the hero needs to animate while it is out of sight
-  const from = getComputedStyle(hero).backgroundColor, release = move && newLine ? holdColours() : null;
-  $('.hero-copy').setAttribute('aria-live', byItself ? 'off' : 'polite');
-  line = next.line || line; flavour = next.flavour || flavour;
+/* puts the whole page in step with the chosen line and flavour */
+function paintPage() {
   root.dataset.line = line; root.dataset.flavour = flavour;
   $('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
   $$('[data-tabs] input').forEach((i) => { i.checked = i.value === line; });
-  if (move) closeShutter(from);
-  if (newLine || !dir) setWord(!!move); else if (move) kickWord();
-  release?.();
-  setPack(move);
-  const nameEl = $('[data-swap="name"]'); nameEl.toggleAttribute('data-long', flavourOf(flavour).name.length > 7);
-  swapText(nameEl, flavourOf(flavour).name, move, 0);
-  swapText($('[data-swap="desc"]'), lineOf(line).desc, move, 60);
   $$('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === flavour)));
+  const say = (key, text) => { const el = $(`[data-swap="${key}"] > span`); if (el.textContent !== text) el.textContent = text; };
+  const { name } = flavourOf(flavour); $('[data-swap="name"]').toggleAttribute('data-long', name.length > 7);
+  say('name', name); say('desc', lineOf(line).desc);
+  setWord(); paintPack(); turnTo(); renderLine(); renderPanel();
+  const cut = $('[data-sci-art]'), old = cut.lastElementChild; $$('i', cut).slice(0, -1).forEach((n) => n.remove());
+  cut.insertAdjacentHTML('beforeend', `<i class="sci-art art a-${flavour}-${line}"></i>`);
+  if (!root.classList.contains('glide')) old?.remove();
+  else if (old) { cut.lastElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: 'ease-in-out' }); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in-out', fill: 'forwards' }).finished.then(() => old.remove(), () => {}); }
+}
+function show(next, dir, { byItself = false, top = false } = {}) {
+  const was = line + flavour; line = next.line || line; flavour = next.flavour || flavour;
+  if (dir && was === line + flavour && !top) return;
+  if (dir && !byItself) cycle.hold();
   order.extras.clear();
-  if (newLine || !dir) {                           // the shelf is a lot of drawing, so it waits until the hero has settled
-    clearTimeout(shelfTimer);
-    if (move) shelfTimer = setTimeout(renderLine, 820, false, true); else renderLine(!!dir);
-  }
-  sciArt(!!dir && !vis.hero);
-  if (dir) demo.refresh();
-  renderPanel();
+  $('.hero-copy').setAttribute('aria-live', byItself ? 'off' : 'polite');
+  if (!dir) paintPage();
+  else if (byItself && !vis.hero) melt(() => { paintPage(); demo.refresh(); });
+  else sweep(() => { if (top) scrollTo({ top: 0, behavior: 'instant' }); paintPage(); demo.refresh(); }, dir);
 }
-function sciArt(animate) {       // the print slides over the old one along the lean
-  const cut = $('[data-sci-art]'), prev = $$('i', cut); prev.slice(0, -1).forEach((n) => n.remove());
-  const next = document.createElement('i'); next.className = `sci-art art a-${flavour}-${line}`;
-  const last = prev.at(-1);
-  if (!animate || calm.matches || !last) { cut.replaceChildren(next); return; }
-  cut.append(next); last.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => last.remove();
-  next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+let melted;
+function melt(paint) {           // further down the page, where people are reading, the colours just melt into each other
+  clearTimeout(melted); if (!calm.matches) root.classList.add('glide');
+  paint(); printAhead();
+  melted = setTimeout(() => root.classList.remove('glide'), 800);
 }
-const step = (d, byItself) => { const i = FLAVOURS.findIndex((f) => f.id === flavour); show({ flavour: FLAVOURS[(i + d + FLAVOURS.length) % FLAVOURS.length].id }, d, byItself); };
-const goFlavour = (id) => show({ flavour: id }, FLAVOURS.findIndex((f) => f.id === id) >= FLAVOURS.findIndex((f) => f.id === flavour) ? 1 : -1);
-const goLine = (id) => show({ line: id }, LINES.findIndex((l) => l.id === id) >= LINES.findIndex((l) => l.id === line) ? 1 : -1);
+const step = (d, how) => { const i = FLAVOURS.findIndex((f) => f.id === flavour); show({ flavour: FLAVOURS[(i + d + FLAVOURS.length) % FLAVOURS.length].id }, d, how); };
+const goFlavour = (id, how) => show({ flavour: id }, FLAVOURS.findIndex((f) => f.id === id) >= FLAVOURS.findIndex((f) => f.id === flavour) ? 1 : -1, how);
+const goLine = (id, how) => show({ line: id }, LINES.findIndex((l) => l.id === id) >= LINES.findIndex((l) => l.id === line) ? 1 : -1, how);
 
 /* ---- the parts of the page that follow the chosen line ---- */
-function renderLine(animate, spread) {
-  const l = lineOf(line), shelf = $('[data-shelf]');
+function renderLine() {
+  const l = lineOf(line), shelf = $('[data-shelf]'); if (shelf.dataset.made === line) return;
+  shelf.dataset.made = line;
   const card = (f, i) => `
     <article class="item-card" style="--i:${i}">
       <button class="duo" type="button" data-open-flavour="${f.id}" aria-label="Make Sahsih ${l.name} ${f.name} yours">${box(l.id, f.id)}${stick(l.id, f.id)}</button>
       <div class="item-foot"><div><h3>${f.name}</h3><p>${money(CONFIG.boxPrice)}<small>box of 10</small></p></div>
       <button class="ico plus" type="button" data-quick="${f.id}" aria-label="Add a box of ${l.name} ${f.name} to cart">${icon('plus')}</button></div>
     </article>`;
-  if (spread) FLAVOURS.forEach((f, i) => { shelfTimer = setTimeout(() => { if (l.id === line) shelf.children[i].outerHTML = card(f, i); }, i * 60); });
-  else shelf.innerHTML = FLAVOURS.map(card).join('');
-  if (animate && !calm.matches) $$('.duo > *').forEach((el, i) => el.animate([{ transform: along(-60), opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: i * 30, easing: OUT, fill: 'backwards' }));
+  shelf.innerHTML = FLAVOURS.map(card).join('');
   $('[data-set-fan]').innerHTML = FLAVOURS.map((f) => stick(l.id, f.id)).join('');
   $('[data-set-text]').textContent = `All five flavours of ${l.name}. Five boxes, 50 sticks.`;
   $('[data-when]').textContent = l.when;
@@ -492,7 +444,6 @@ function toast(text) {
 
 /* ---- clicks ---- */
 const dialogs = { cart: $('[data-cart]'), menu: $('[data-menu]') };
-const toHero = () => hero.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
 const toBox = () => { order.size = 'box'; $('[name="size"][value="box"]').checked = true; };
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,a');
@@ -500,12 +451,12 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.step) step(+d.step);
   else if (d.pick) goFlavour(d.pick);
-  else if (d.setLine) goLine(d.setLine);
-  else if (d.choose) { toBox(); show({ line: d.choose, flavour: lineOf(d.choose).flavour }, 1); renderPanel(); toHero(); }
+  else if (d.setLine) { e.preventDefault(); goLine(d.setLine, { top: true }); }
+  else if (d.choose) { toBox(); show({ line: d.choose, flavour: lineOf(d.choose).flavour }, 1, { top: true }); }
   else if (d.qty) { order.qty = Math.min(20, Math.max(1, order.qty + +d.qty)); renderTotals(); }
   else if ('barAdd' in d) addOrder();
   else if (d.quick) { const id = `${line}-${d.quick}`; addLine(id, 1); saveCart(); toast(`${label(id)} added to your cart`); }
-  else if (d.openFlavour) { toBox(); goFlavour(d.openFlavour); renderPanel(); toHero(); }
+  else if (d.openFlavour) { toBox(); goFlavour(d.openFlavour, { top: true }); }
   else if ('openCart' in d) dialogs.cart.showModal();
   else if ('openMenu' in d) dialogs.menu.showModal();
   else if (d.lineQty) { const l = cart.find((x) => x.id === d.id); l.qty += +d.lineQty; if (l.qty < 1) cart = cart.filter((x) => x !== l); saveCart(); refocus(d.id, d.lineQty); }
@@ -662,7 +613,7 @@ addEventListener('resize', () => { demo.fit(); if (calm.matches) demo.refresh();
 /* ---- the flavours, and with them all the colours, change by themselves ---- */
 const cycle = (() => {
   const button = $('[data-cycle]'); let state = calm.matches ? 'paused' : 'on', timer, wake;
-  const busy = () => document.hidden || drag || $('dialog[open]') || order.size !== 'box' || order.extras.size || order.qty > 1
+  const busy = () => document.hidden || drag || sweeping || performance.now() - scrolled < 500 || $('dialog[open]') || order.size !== 'box' || order.extras.size || order.qty > 1
     || (vis.hero && (panel.contains(document.activeElement) || (matchMedia('(hover:hover)').matches && panel.matches(':hover'))));
   const set = (s) => {
     state = s; clearTimeout(timer); clearTimeout(wake);
@@ -672,14 +623,14 @@ const cycle = (() => {
     if (s === 'held') wake = setTimeout(set, 60000, 'on');
   };
   const plan = () => { clearTimeout(timer); timer = setTimeout(() => { if (!vis.how || vis.hero) next(); plan(); }, vis.hero ? CONFIG.changeEvery * 1000 : CONFIG.changeEvery * 1500); };
-  const next = () => { if (state !== 'on' || busy()) return false; step(1, true); return true; };
+  const next = () => { if (state !== 'on' || busy()) return false; step(1, { byItself: true }); return true; };
   button.addEventListener('click', () => set(state === 'on' ? 'paused' : 'on'));
   return { next, plan, start: () => set(state), hold: () => { if (state !== 'paused') set('held'); }, release: () => { if (state === 'held') set('on'); } };   // a flavour someone picks stays put while they are in the hero
 })();
 
 const bar = $('[data-addbar]');
 const barSync = () => bar.classList.toggle('off', !vis.hero || vis.buy);
-new IntersectionObserver(([e]) => { vis.hero = e.isIntersecting; document.body.classList.toggle('glide', !vis.hero); barSync(); if (!vis.hero) cycle.release(); }).observe(hero);
+new IntersectionObserver(([e]) => { vis.hero = e.isIntersecting; barSync(); if (!vis.hero) cycle.release(); }).observe(hero);
 new IntersectionObserver(([e]) => { vis.buy = e.isIntersecting; barSync(); }).observe($('.buy', panel));
 
 /* ---- start ---- */
@@ -687,8 +638,9 @@ $('[data-set-price]').textContent = money(CONFIG.setPrice);
 show({}, 0);
 renderCart();
 cycle.start();
-press.ready(line, flavour).then(async () => { for (const l of [line, ...LINES.map((x) => x.id)]) for (const f of FLAVOURS) await press.ready(l, f.id); });   // have every print at hand before it is needed
-phone.addEventListener('change', () => setWord(false));
+setTimeout(printAhead, 2200);
+press.ready(line, flavour).then(async () => { paintPack(); for (const l of [line, ...LINES.map((x) => x.id)]) for (const f of FLAVOURS) await press.ready(l, f.id); });   // have every print at hand before it is needed
+phone.addEventListener('change', setWord);
 if (!calm.matches) {
   $$('svg path', word).forEach((p, i) => p.animate([{ transform: along(-730) }, { transform: 'none' }], { duration: 700, delay: 120 + i * 45, easing: OUT, fill: 'backwards' }));
   turners.forEach((t) => t.animate([{ transform: `translateY(110vh) rotateX(-3deg) rotateY(${REST - 200}deg)` }, { transform: `translateY(0) ${angle()}` }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }));

@@ -104,14 +104,12 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 
 /* ---- hero ---- */
 .hero { position:relative; isolation:isolate; overflow:clip; background:var(--bg); min-height:max(100dvh,640px); padding:78px var(--pad) 18px; display:grid; grid-template-columns:minmax(290px,1fr) minmax(300px,1.05fr) minmax(290px,330px); grid-template-rows:auto 1fr auto auto; column-gap:24px; }
-.shutter { position:absolute; inset:0 -14%; z-index:-2; display:grid; grid-template-columns:repeat(7,1fr); transform:skewX(var(--lean)); pointer-events:none; }
-.shutter i { background:var(--bg); margin-inline:-1px; }
 .word { grid-area:1/1/2/4; z-index:-1; display:grid; color:var(--hi); }
 .word svg { grid-area:1/1; width:100%; height:auto; max-height:36vh; overflow:hidden; }
 .stage { --s:min(71vh,690px); position:absolute; left:50%; bottom:130px; width:min(48vw,620px); margin-left:calc(min(48vw,620px)/-2); height:var(--s); display:grid; place-items:end center; perspective:1700px; touch-action:pan-y; cursor:grab; }
 .stage.dragging { cursor:grabbing; }
 .pack { grid-area:1/1; position:relative; --u:calc(var(--s)/332); width:calc(100*var(--u)); height:calc(280*var(--u)); transform-style:preserve-3d; margin-left:calc(-44*var(--u)); }
-.spin { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .85s var(--snap); will-change:transform; }
+.spin { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .7s var(--out); will-change:transform; }
 .dragging .spin { transition:none; }
 .spin .face { backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 .spin .f0 { transform:translateZ(calc(25*var(--u))); }
@@ -119,16 +117,15 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .spin .s0,.spin .s1 { width:calc(50*var(--u)); left:calc(25*var(--u)); right:auto; }
 .spin .s0 { transform:rotateY(90deg) translateZ(calc(50*var(--u))); }
 .spin .s1 { transform:rotateY(-90deg) translateZ(calc(50*var(--u))); }
-.wall { position:absolute; inset:0 0 auto; height:calc(80*var(--u)); background:color-mix(in srgb,var(--stock) 40%,var(--ink)); box-shadow:inset 0 calc(1.4*var(--u)) color-mix(in srgb,var(--stock) 64%,#fff); backface-visibility:hidden; -webkit-backface-visibility:hidden; transition:background-color .2s .25s; }
+.wall { position:absolute; inset:0 0 auto; height:calc(80*var(--u)); background:color-mix(in srgb,var(--stock) 40%,var(--ink)); box-shadow:inset 0 calc(1.4*var(--u)) color-mix(in srgb,var(--stock) 64%,#fff); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 .w0 { transform:translateZ(calc(-24.8*var(--u))); } .w1 { transform:rotateY(180deg) translateZ(calc(-24.8*var(--u))); }
 .wall.w2,.wall.w3 { width:calc(50*var(--u)); left:calc(25*var(--u)); right:auto; }
 .w2 { transform:rotateY(90deg) translateZ(calc(-49.8*var(--u))); } .w3 { transform:rotateY(-90deg) translateZ(calc(-49.8*var(--u))); }
-.slot { position:absolute; left:calc(3.4*var(--u)); top:0; width:calc(93.3*var(--u)); transform-origin:50% 0; transform:translate3d(0,calc((22 + 11.5*var(--a))*-1*var(--u)),calc(var(--z)*var(--u))) rotateY(var(--turn)); transition:transform .7s var(--snap) .1s; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.slot { position:absolute; left:calc(3.4*var(--u)); top:0; width:calc(93.3*var(--u)); transform-origin:50% 0; transform:translate3d(0,calc((22 + 11.5*var(--a))*-1*var(--u)),calc(var(--z)*var(--u))) rotateY(var(--turn)); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 /* the side of every stick, so they keep their thickness while the box turns */
 .edge { position:absolute; left:calc(25*var(--u)); top:0; width:calc(50*var(--u)); height:calc(70*var(--u)); transform-style:preserve-3d; }
 .e0 { --m:-1; transform:rotateY(90deg) translateZ(calc(46.7*var(--u))); } .e1 { --m:1; transform:rotateY(-90deg) translateZ(calc(46.7*var(--u))); }
-.edge i { position:absolute; left:calc((21 + var(--m)*var(--z))*var(--u)); top:0; width:calc(8*var(--u)); height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateY(calc((22 + 11.5*var(--a))*-1*var(--u))); transition:transform .7s var(--snap) .1s; }
-.flip .slot,.flip .edge i,.flip .row { --a:var(--b) !important; }
+.edge i { position:absolute; left:calc((21 + var(--m)*var(--z))*var(--u)); top:0; width:calc(8*var(--u)); height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateY(calc((22 + 11.5*var(--a))*-1*var(--u))); }
 .face .turned { top:calc(110*var(--u)); }
 .face .turned svg { width:calc(176*var(--u)); height:calc(30*var(--u)); left:calc(-88*var(--u)); top:calc(-15*var(--u)); }
 .lean { position:absolute; left:calc(114*var(--u)); bottom:calc(-3*var(--u)); clip-path:inset(-160vh -60vw -9px); transform:rotate(12.5deg); transform-origin:50% 100%; }
@@ -136,15 +133,13 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .loose { position:relative; } .loose + .loose { position:absolute; inset:0; }
 .loose { width:calc(51*var(--s)/380); height:calc(267*var(--s)/380); }
 .stage canvas { display:block; width:100%; height:100%; } .loose canvas { position:absolute; inset:0; } .slot canvas { height:calc(88.2*var(--u)); }
-.core,.core i { position:absolute; inset:0; transform-style:preserve-3d; } .core i { background:var(--stock); backface-visibility:hidden; -webkit-backface-visibility:hidden; } .core .f0 { transform:translateZ(calc(24.4*var(--u))); } .core .f1 { transform:rotateY(180deg) translateZ(calc(24.4*var(--u))); } .core .s0 { transform:rotateY(90deg) translateZ(calc(49.4*var(--u))); } .core .s1 { transform:rotateY(-90deg) translateZ(calc(49.4*var(--u))); }
 /* the hard shadow, and the thin gap that lifts the pack off the giant word, are flat shapes that move with it */
 .under { pointer-events:none; } .ghost { position:absolute; inset:0; transform-style:preserve-3d; }
 .ghost .spin i { position:absolute; background:var(--bg); backface-visibility:hidden; -webkit-backface-visibility:hidden; } .ghost .f0,.ghost .f1,.ghost .s0,.ghost .s1 { top:0; bottom:0; }
 .ghost .f0,.ghost .f1 { left:0; right:0; }
-.ghost.cast { transform:translate(-13px,7px); } .ghost.cast .spin i { background:var(--cast); } .ghost.gap { transform:translate(5px,-4px); }
-.ghost .spin .row { left:calc(3.8*var(--u)); width:calc(92.4*var(--u)); height:calc(60*var(--u)); top:0; backface-visibility:visible; -webkit-backface-visibility:visible; transform:translate3d(0,calc((21.5 + 11.5*var(--a))*-1*var(--u)),calc(var(--z)*var(--u))); transition:transform .7s var(--snap) .1s,background-color 0s .2s; }
-.loose > i { position:absolute; inset:0; } .ghost .spin i,.loose > i { transition:background-color 0s .2s; }   /* they take the new colour when the bars behind the pack have passed */
- .loose .cast { background:var(--cast); transform:translate(-9px,8px); } .loose .gap { background:var(--bg); transform:translate(4px,-5px); }
+.ghost.cast { transform:translate(-13px,7px); } .ghost.cast .spin i { background:var(--cast); } .ghost.gap { transform:translate(5px,-4px); } .ghost.gap .spin i:not(.row) { top:7px; }
+.ghost .spin .row { left:calc(3.8*var(--u)); width:calc(92.4*var(--u)); height:calc(60*var(--u)); top:0; backface-visibility:visible; -webkit-backface-visibility:visible; transform:translate3d(0,calc((21.5 + 11.5*var(--a))*-1*var(--u)),calc(var(--z)*var(--u))); }
+.loose > i { position:absolute; inset:0; } .loose .cast { background:var(--cast); transform:translate(-9px,8px); } .loose .gap { background:var(--bg); transform:translate(4px,-5px); }
 
 .tabs { display:inline-flex; gap:4px; }
 .hero > .tabs { grid-area:2/1; align-self:end; justify-self:start; z-index:3; margin-bottom:14px; }
@@ -153,7 +148,7 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .tabs span { position:relative; isolation:isolate; display:grid; place-items:center; min-height:46px; padding:0 20px; font:italic 400 19px/1 var(--display); text-transform:uppercase; letter-spacing:.02em; }
 .tabs span::before,.tabs span::after { content:""; position:absolute; inset:0; z-index:-1; transform:skewX(var(--lean)); }
 .tabs span::before { border:2px solid currentColor; }
-.tabs span::after { background:var(--block); clip-path:inset(100% 0 0 0); transition:clip-path .3s var(--out); }
+.tabs span::after { background:var(--block); clip-path:inset(100% 0 0 0); }
 .tabs input:checked + span { color:var(--on-block); } .tabs input:checked + span::before { border-color:var(--block); } .tabs input:checked + span::after { clip-path:inset(0); }
 .tabs input:focus-visible + span,.seg input:focus-visible + span,.addons input:focus-visible + i { outline:3px solid var(--fg); outline-offset:4px; }
 
@@ -229,8 +224,18 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .lane:nth-child(2) .lane-pack { transition-delay:.08s; } .lane:nth-child(3) .lane-pack { transition-delay:.16s; }
 @media (hover:hover) { .lane.in:hover .lane-pack { transform:translate(calc(-50% + 9px),-40px) rotate(12.5deg); transition-delay:0s; } .lane:hover .lane-art { transform:translate(12px,-54px); } }
 
-/* ---- colours glide when the flavour changes ---- */
-.sec { color:var(--fg); } .glide,.glide .sec,.glide .sci,.glide .set,.glide .ticker,.glide .foot { transition:background-color .5s ease-out,color .5s ease-out; }
+/* ---- when the flavour changes ---- */
+.sec { color:var(--fg); }
+/* in the hero: one sweep, see sweep() in main.js. The page underneath stays clickable while it runs. */
+::view-transition { pointer-events:none; }
+::view-transition-old(root),::view-transition-new(root) { animation:none; mix-blend-mode:normal; }
+/* further down: the colours themselves are animated, so everything printed in them melts over together */
+@property --bg { syntax:"<color>"; inherits:true; initial-value:#000; } @property --fg { syntax:"<color>"; inherits:true; initial-value:#fff; }
+@property --hi { syntax:"<color>"; inherits:true; initial-value:#fff; } @property --soft { syntax:"<color>"; inherits:true; initial-value:#000; }
+@property --block { syntax:"<color>"; inherits:true; initial-value:#fff; } @property --on-block { syntax:"<color>"; inherits:true; initial-value:#000; }
+@property --set-b { syntax:"<color>"; inherits:true; initial-value:#000; } @property --set-o { syntax:"<color>"; inherits:true; initial-value:#fff; }
+.glide,.glide .foot { transition:--bg .6s ease-in-out,--fg .6s ease-in-out,--hi .6s ease-in-out,--soft .6s ease-in-out,--block .6s ease-in-out,--on-block .6s ease-in-out; }
+.glide .set { transition:--set-b .6s ease-in-out,--set-o .6s ease-in-out; }
 
 /* ---- section furniture ---- */
 .sec { overflow-x:clip; padding-block:clamp(76px,8.4vw,132px); }
