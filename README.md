@@ -1,92 +1,40 @@
-# Sahsih — marketing site
+# Sahsih website
 
-Static one-page site for Sahsih, a hangover jelly stick. Two views (home and
-shop), five flavours, a cart counter that counts.
+One-page site for Sahsih, a hangover jelly stick. Pick a flavour and the whole
+page changes with it: colours, pack, copy and floating jelly.
 
-No build step, no framework, no dependencies. Open `index.html` and it works.
+`index.html` is the finished site. It is a single self-contained file (fonts,
+images, styles and script are all inside it), so it opens by double-clicking and
+can be uploaded to any host as is.
 
-## Running it locally
+## Changing something
 
-Any static file server will do. The page uses relative paths, so opening the
-file directly from disk works too — but a server is closer to production and
-avoids font-loading quirks in some browsers.
+Edit the files in `src/`, then run `python3 build.py` to rebuild `index.html`.
+Don't edit `index.html` directly, because the next build overwrites it.
 
-```bash
-python3 -m http.server 8000
-# or
-npx serve .
-```
-
-Then visit http://localhost:8000.
-
-## Layout
-
-```
-index.html            All markup for both views
-styles/
-  fonts.css           @font-face rules for the self-hosted Archivo files
-  site.css            Base styles, keyframes, hover states
-scripts/
-  main.js             View switching, cart counter, keyboard support
-assets/
-  img/                Product photography, logo, icons
-  fonts/              Archivo woff2 subsets (latin, latin-ext, vietnamese)
-```
-
-## How the page is wired
-
-The markup is plain HTML with inline styles. Three conventions connect it to
-`scripts/main.js`:
-
-| Attribute | Meaning |
+| File | What's in it |
 | --- | --- |
-| `data-on-click="goShop"` | Runs the named action from the `actions` map |
-| `data-bind="cartCount"` | Element whose text is kept in sync with state |
-| `hidden` on `#view-shop` | Only one `<main>` is visible at a time |
+| `src/main.js` | Prices, email and checkout link (`CONFIG`), flavours (`FLAVOURS`), all behaviour |
+| `src/page.html` | Page structure and copy |
+| `src/style.css` | Styles. Each flavour is one block of colour tokens at the top |
+| `src/img/` | Cut-out packs, box photos, jelly drops, logo letters |
+| `src/fonts/`, `src/icons/` | Anton, Playfair Display and Archivo (all OFL); Phosphor icons (MIT) |
 
-A single delegated click listener on `document` handles every interactive
-element, so adding a new button is a matter of adding the attribute and, if
-it's a new behaviour, an entry in `actions`.
+## Before launch
 
-Clickable `<div>`s and `<span>`s get `role="button"`, `tabindex="0"` and
-Enter/Space handling automatically at load.
-
-## Making changes
-
-- **Prices** — edit `CONFIG` at the top of `scripts/main.js`. The markup carries
-  the same values as fallback text (`data-bind="boxPrice"`), so update those
-  too if you want the no-JavaScript version to stay accurate.
-- **Flavours** — each flavour card is written out in `index.html`, once in the
-  home grid and once in the shop grid. Adding a flavour means adding a card in
-  both places plus `assets/img/stick-<slug>.png` and `box-<slug>.png`.
-- **Hover states** — these live as `.hv-01` … `.hv-13` classes in
-  `styles/site.css`. They carry `!important` because the elements they apply to
-  have inline styles that would otherwise win.
-
-## Known trade-offs
-
-- **Inline styles.** The markup came out of a visual editor and keeps its inline
-  `style` attributes. It renders exactly as designed and is easy to tweak in
-  place, but there is no design-token layer — colours like `#ff4de0` and
-  `#3f6cff` are repeated throughout. Worth extracting to CSS custom properties
-  if this site grows.
-- **The cart is a number.** Adding to it increments a counter. There is no
-  basket, no line items, no checkout. Wire `addToCart` in `scripts/main.js` to
-  a real backend when there is one.
-- **No routing.** Switching views does not change the URL, so the shop view
-  can't be linked to or bookmarked. Add hash or History API routing if that
-  matters — but note `#science` and `#when` are already in use as anchors.
+- **Checkout.** There is no payment step yet. The cart opens an email to
+  `CONFIG.email` with the order filled in. Paste a checkout link into
+  `CONFIG.checkoutUrl` to replace it. That link opens as is; it does not receive
+  the cart contents.
+- **Claims.** The copy describes a dietary supplement, and the ingredient panel is
+  marked as provisional. Get the claims reviewed.
+- **Reviews.** The three quotes came from the previous version of the site. Make
+  sure they are real customers before publishing.
 
 ## Deploying
 
-It's a folder of static files. Push it anywhere that serves them:
+Any static host works. On Netlify, Vercel or Cloudflare Pages use no build command
+and publish directory `.` (a `netlify.toml` is included).
 
-- **Netlify / Vercel / Cloudflare Pages** — no build command, publish directory
-  `.` (a `netlify.toml` is included).
-- **GitHub Pages** — enable Pages on the branch root.
-
-## Content note
-
-Copy on the site describes a dietary supplement. The ingredient panel is marked
-as provisional in the markup ("Full quantitative panel and allergen statement to
-be confirmed before launch") — get the claims reviewed before this goes public.
+The images, `main.js`, `site.css`, `fonts.css` and `sahsih-site.zip` in the root
+belong to the previous version and are not used by `index.html`.
