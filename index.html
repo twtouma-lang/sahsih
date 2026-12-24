@@ -26,7 +26,7 @@
   <div style="background:#060606;min-height:100vh;overflow-x:hidden">
 
     <header style="position:sticky;top:0;z-index:50;background:#060606;border-bottom:2px solid rgba(243,242,242,0.2)">
-      <div style="max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:32px">
+      <div style="max-width:1400px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:32px" class="header-row">
         <img src="assets/img/sahsih-logo.png" alt="Sahsih" style="height:38px;width:auto;mix-blend-mode:screen;cursor:pointer;flex:none" data-on-click="goHome">
         <nav style="display:flex;gap:28px;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;margin-left:auto">
           <span style="cursor:pointer;color:#f3f2f2" class="hv-01" data-on-click="goHome">Home</span>
@@ -34,7 +34,7 @@
           <a href="#science" style="color:#f3f2f2" class="hv-01">Science</a>
           <a href="#when" style="color:#f3f2f2" class="hv-01">When to take it</a>
         </nav>
-        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid #f3f2f2;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;color:#f3f2f2" class="hv-02" data-on-click="goShop">Cart (<span data-bind="cartCount">0</span>)</div>
+        <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid #f3f2f2;font-size:12px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;color:#f3f2f2" class="hv-02 cart-button" data-on-click="goCheckout">Cart (<span data-bind="cartCount">0</span>)</div>
       </div>
     </header>
 
@@ -317,6 +317,54 @@
         <div style="border-left:2px solid rgba(243,242,242,0.2);padding:36px;display:flex;align-items:center;min-width:0;overflow:hidden">
           <img src="assets/img/all-boxes.png" alt="All five Sahsih boxes" style="width:100%;height:auto;display:block">
         </div>
+      </div>
+    </main>
+
+
+    <main id="view-checkout" class="view checkout" hidden>
+      <div class="co-head">
+        <div class="co-eyebrow">Checkout</div>
+        <h1 id="checkout-title" tabindex="-1">Your order.</h1>
+      </div>
+
+      <div id="checkout-empty" class="co-message">
+        <p>Your cart is empty.</p>
+        <button type="button" class="co-primary" data-on-click="goShop">Shop all flavours</button>
+      </div>
+
+      <div id="checkout-done" class="co-message" role="status" hidden>
+        <p><strong>Order received.</strong> We'll contact you on the phone number you gave to confirm delivery. Pay in cash when it arrives.</p>
+        <button type="button" class="co-primary" data-on-click="goShop">Back to the shop</button>
+      </div>
+
+      <div id="checkout-body" class="co-grid" hidden>
+        <section aria-labelledby="co-cart-title">
+          <h2 id="co-cart-title">Cart</h2>
+          <ul id="cart-lines" class="co-lines"></ul>
+          <div class="co-row"><span>Delivery</span><span>Confirmed by phone</span></div>
+          <div class="co-row co-total"><span>Total before delivery</span><span data-bind="cartTotal" aria-live="polite">$0</span></div>
+        </section>
+
+        <!-- Netlify finds this form in the static HTML at deploy time. Any field
+             main.js submits must exist here under the same name. -->
+        <form id="order-form" name="order" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <h2>Delivery details</h2>
+          <input type="hidden" name="form-name" value="order">
+          <input type="hidden" name="subject" value="New Sahsih order (%{submissionId})">
+          <p hidden><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <label>Full name <input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+          <label>Phone <input type="tel" name="phone" autocomplete="tel" pattern="[0-9+ .\-\(\)]{7,24}" title="A phone number we can reach you on, at least 7 digits" required></label>
+          <label>Email (optional) <input type="email" name="email" autocomplete="email"></label>
+          <label>City or area <input type="text" name="city" autocomplete="address-level2" maxlength="100" required></label>
+          <label>Address <input type="text" name="address" autocomplete="street-address" maxlength="300" placeholder="Street, building, floor" required></label>
+          <label>Delivery notes (optional) <textarea name="notes" rows="3" maxlength="500"></textarea></label>
+          <input type="hidden" name="items">
+          <input type="hidden" name="total">
+          <input type="hidden" name="payment" value="Cash on delivery">
+          <p class="co-pay"><strong>Cash on delivery.</strong> Nothing to pay now.</p>
+          <p id="order-error" class="co-error" role="alert" hidden>Your order didn't go through. Try again, or email <a href="mailto:hello@sahsih.com">hello@sahsih.com</a>. Your cart is still saved.</p>
+          <button type="submit" class="co-primary">Place order</button>
+        </form>
       </div>
     </main>
 

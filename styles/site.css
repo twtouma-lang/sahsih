@@ -1,0 +1,85 @@
+/* ---------------------------------------------------------------
+   Base
+   --------------------------------------------------------------- */
+html, body { margin: 0; padding: 0; background: #060606; }
+body { font-family: "Archivo", system-ui, sans-serif; color: #f3f2f2; -webkit-font-smoothing: antialiased; }
+* { box-sizing: border-box; }
+a { color: #ff4de0; text-decoration: none; }
+a:hover { color: #3f6cff; }
+::selection { background: #ff4de0; color: #060606; }
+:focus-visible { outline: 2px solid #ff4de0; outline-offset: 2px; }
+@keyframes wobble {
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  25% { transform: translateY(-8px) rotate(-0.6deg) scale(1.01, 0.985); }
+  50% { transform: translateY(0) rotate(0deg) scale(0.99, 1.015); }
+  75% { transform: translateY(6px) rotate(0.5deg) scale(1.012, 0.99); }
+}
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bob { 0%,100% { transform: translateY(0) scale(1,1); } 50% { transform: translateY(-10px) scale(0.99,1.01); } }
+
+/* ---------------------------------------------------------------
+   Views
+   Only one of #view-home / #view-shop / #view-checkout is visible at a time.
+   --------------------------------------------------------------- */
+[hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------
+   Hover states
+   The markup carries inline styles, so these need !important to win.
+   --------------------------------------------------------------- */
+.hv-01:hover { color:#ff4de0 !important }
+.hv-02:hover { background:#ff4de0 !important; border-color:#ff4de0 !important; color:#060606 !important }
+.hv-03:hover { background:#3f6cff !important; color:#f3f2f2 !important; transform:scale(1.04,0.94) !important }
+.hv-04:hover { border-color:#3f6cff !important; color:#3f6cff !important; transform:scale(1.04,0.94) !important }
+.hv-05:hover { background:rgba(255,77,224,0.07) !important }
+.hv-06:hover { background:rgba(63,108,255,0.09) !important }
+.hv-07:hover { background:#f3f2f2 !important; color:#060606 !important }
+.hv-08:hover { background:rgba(243,242,242,0.05) !important }
+.hv-09:hover { transform:scale(1.04,0.95) !important }
+.hv-10:hover { transform:scale(1.05,0.93) !important; background:#3f6cff !important }
+.hv-11:hover { transform:scale(1.03,0.96) !important }
+.hv-12:hover { background:#3f6cff !important; color:#f3f2f2 !important; transform:scale(1.06,0.9) !important }
+.hv-13:hover { background:#3f6cff !important; color:#f3f2f2 !important; transform:scale(1.05,0.92) !important }
+
+/* ---------------------------------------------------------------
+   Checkout
+   --------------------------------------------------------------- */
+.checkout { max-width: 1400px; margin: 0 auto; padding: 0 28px; }
+.co-head { padding: 56px 0 32px; border-bottom: 2px solid rgba(243,242,242,0.2); }
+.co-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: #ff4de0; }
+.checkout h1 { margin: 14px 0 0; font-size: clamp(38px,5.4vw,76px); line-height: 0.95; font-weight: 900; letter-spacing: -0.03em; }
+.checkout h1:focus { outline: none; }
+.checkout h2 { margin: 0 0 20px; font-size: 24px; font-weight: 900; letter-spacing: -0.02em; }
+.co-message { padding: 48px 0 72px; font-size: 18px; line-height: 1.5; border-bottom: 2px solid rgba(243,242,242,0.2); }
+.co-message p { margin: 0 0 24px; max-width: 48ch; }
+.co-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 64px; padding: 40px 0 72px; border-bottom: 2px solid rgba(243,242,242,0.2); }
+.co-lines { list-style: none; margin: 0; padding: 0; }
+.co-line { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 2px solid rgba(243,242,242,0.2); }
+.co-line img { width: 72px; height: 72px; object-fit: cover; border: 2px solid rgba(243,242,242,0.3); }
+.co-name { flex: 1; min-width: 0; font-size: 17px; font-weight: 800; }
+.co-name small { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; color: #9b9797; }
+.co-qty { display: flex; align-items: center; }
+.co-qty button { width: 40px; height: 40px; border: 2px solid #f3f2f2; background: none; color: #f3f2f2; font: 800 18px "Archivo", sans-serif; cursor: pointer; }
+.co-qty button:hover:enabled { background: #f3f2f2; color: #060606; }
+.co-qty span { min-width: 36px; text-align: center; font-weight: 800; }
+.co-price { min-width: 56px; text-align: right; font-size: 18px; font-weight: 900; }
+.co-row { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 2px solid rgba(243,242,242,0.2); color: #d7d3d3; }
+.co-total { font-size: 22px; font-weight: 900; color: #f3f2f2; }
+.checkout form label { display: block; margin-bottom: 18px; font-size: 14px; font-weight: 700; }
+.checkout form input, .checkout form textarea { display: block; width: 100%; margin-top: 8px; padding: 13px 14px; border: 2px solid rgba(243,242,242,0.5); border-radius: 0; background: #060606; color: #f3f2f2; font: 400 16px "Archivo", sans-serif; }
+.checkout form textarea { resize: vertical; }
+.checkout ::placeholder { color: #9b9797; opacity: 1; }
+.co-pay { margin: 4px 0 20px; line-height: 1.5; }
+.co-error { margin: 0 0 20px; padding: 14px; border: 2px solid #ff4de0; line-height: 1.5; }
+.co-primary { padding: 18px 30px; border: 0; background: #ff4de0; color: #060606; font: 900 13px "Archivo", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+.co-primary:hover:enabled { background: #3f6cff; color: #f3f2f2; }
+.checkout button:disabled { opacity: 0.5; cursor: default; }
+@media (max-width: 860px) { .co-grid { grid-template-columns: minmax(0,1fr); gap: 48px; } }
+@media (max-width: 480px) { .co-line { flex-wrap: wrap; } .co-name { flex-basis: calc(100% - 88px); } .co-price { margin-left: auto; } }
+
+/* Small screens: the nav drops to its own row so the cart stays on screen. */
+@media (max-width: 720px) {
+  .header-row { flex-wrap: wrap; gap: 12px 16px !important; padding: 12px 20px !important; }
+  .header-row nav { order: 3; width: 100%; margin: 0 !important; justify-content: space-between; gap: 12px !important; font-size: 11px !important; letter-spacing: 0.06em !important; white-space: nowrap; }
+  .header-row .cart-button { margin-left: auto; }
+}
