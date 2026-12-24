@@ -29,7 +29,9 @@ Don't edit `index.html` directly, because the next build overwrites it.
 | `src/fonts/`, `src/icons/` | Anton, Archivo and JetBrains Mono (all OFL); Phosphor icons (MIT) |
 
 The packs are drawn by the page from the print, the lettering and two inks, so a
-new colour or line name shows up on the box, the stick and the cart at once.
+new colour or line name shows up on the box, the stick and the cart at once. Every
+box is open at the top with its ten sticks standing inside (`BOX` and `SLOTS` in
+`main.js`).
 
 ## Before launch
 

@@ -77,7 +77,26 @@ const front = (l, f) => `
   <i class="bx-art art a-${f}-${l}"></i>
   <svg class="bx-name"><use href="#w-${f}"/></svg>`;
 const side = (l) => `<span class="turned"><svg><use href="#c-${l}"/></svg></span>`;
-const box = (l, f) => `<div class="box" data-f="${f}"><div class="face">${front(l, f)}</div></div>`;
+const stamp = '<b class="bx-count">10<small>x 15 g</small></b>';
+
+/* Ten sticks stand in every box: two across, five deep. Each row further back stands a little taller, so all ten show. */
+const BOX = { w: 100, h: 280, d: 50 };
+const SLOTS = [4, 3, 2, 1, 0].flatMap((row) => [0, 1].map((col) => ({ row, x: 3.4 + col * 47.4, z: 19 - row * 9.5 })));   // back row first
+const peek = (l, f, attrs = '') => `<i class="peek a-foil-shape" data-f="${f}" ${attrs}><span class="turned"><svg><use href="#c-${l}"/></svg></span><i class="foil a-foil-shade"></i></i>`;
+
+/* A box that stands still is drawn flat, in the same view as the one that turns: every side is one 2D matrix, so it stays sharp and cheap. */
+const box = (() => {
+  const yaw = -25 * Math.PI / 180, pitch = 13 * Math.PI / 180, c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const view = (x, y, z) => [x * c + z * s, y * cp + (z * c - x * s) * sp], n = (v) => +v.toFixed(3);
+  const [hw, hh, hd] = [BOX.w / 2, BOX.h / 2, BOX.d / 2], ox = view(-hw, 0, hd)[0], oy = view(-hw, -hh, -hd)[1];
+  const put = ([x, y], m, rise = '') => `style="transform:translate(calc(${n(x - ox)}*var(--u)),calc(${n(y - oy)}*var(--u)${rise})) matrix(${m.map(n)},0,0)"`;
+  const facing = [c, -s * sp, 0, cp];
+  return (l, f) => `<div class="box" data-f="${f}">
+    <i class="mouth" ${put(view(-hw, -hh, -hd), [c, -s * sp, s, c * sp])}></i>
+    ${SLOTS.map((k) => peek(l, f, put(view(k.x - hw, -hh, k.z), facing, ` - var(--up,1)*${n((22 + k.row * 11.5) * cp)}*var(--u)`))).join('')}
+    <div class="face flank" ${put(view(hw, -hh, hd), [-s, -c * sp, 0, cp])}>${side(l)}${stamp}</div>
+    <div class="face" ${put(view(-hw, -hh, hd), facing)}>${front(l, f)}</div></div>`;
+})();
 const stick = (l, f) => `<div class="stick a-foil-shape" data-f="${f}"><span class="turned"><svg><use href="#c-${l}"/></svg></span><i class="st-art art a-${f}-stick"></i><b>15 g</b><i class="foil a-foil-shade"></i></div>`;
 
 /* ---- build the repeated markup ---- */
@@ -150,15 +169,20 @@ function closeShutter(from) {
 
 /* ---- hero: the box turns to the new print, the stick is swapped along its length ---- */
 const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]');
-const REST = -20;
+const REST = -29;
 let turn = 0;
-spin.innerHTML = '<div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div><div class="face lid"></div>';
-const angle = (extra = 0) => `rotateX(-3deg) rotateY(${turn * 180 + REST + extra}deg)`;
+spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
+  ${[0, 1].map((back) => SLOTS.map((k) => `<div class="slot" data-back="${back}" style="--x:${back ? k.x + 45.9 : k.x};--z:${k.z};--a:${k.row};--b:${4 - k.row};--turn:${back * 180}deg"></div>`).join('')).join('')}
+  <div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div>`;
+const angle = (extra = 0) => `rotateX(-11deg) rotateY(${turn * 180 + REST + extra}deg)`;
 function setPack(dir) {
   turn += dir;
   const face = $(turn & 1 ? '.f1' : '.f0', spin), other = $(turn & 1 ? '.f0' : '.f1', spin);
   face.innerHTML = front(line, flavour); face.dataset.f = flavour; face.removeAttribute('aria-hidden'); other.setAttribute('aria-hidden', 'true');
-  $$('.s0,.s1,.lid', spin).forEach((s) => { s.dataset.f = flavour; if (!s.matches('.lid')) s.innerHTML = side(line); });
+  $$('.s0,.s1,.wall', spin).forEach((s) => { s.dataset.f = flavour; if (s.matches('.face')) s.innerHTML = side(line) + stamp; });
+  // the sticks are printed on both sides, so the far side carries the next flavour before the box turns
+  $$(`.slot[data-back="${turn & 1}"]`, spin).forEach((s) => { s.innerHTML = peek(line, flavour); });
+  spin.classList.toggle('flip', !!(turn & 1));   // the rows trade heights on the way round, so the tall ones always end up at the back
   spin.style.transform = angle();
   const old = $$('.stick', lean); old.slice(0, -1).forEach((n) => n.remove());
   const prev = old.at(-1);

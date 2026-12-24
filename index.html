@@ -76,11 +76,16 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 }
 
 /* ---- the packs. --u is one hundredth of the box width ---- */
-.box,.stick,.spin { --w:calc(100*var(--u)); --h:calc(280*var(--u)); }
-.box { position:relative; width:var(--w); height:var(--h); flex:none; }
-.face { position:absolute; inset:0; overflow:hidden; background:var(--stock); color:var(--ink); }
-.box .face { box-shadow:inset 0 0 0 max(.5px,calc(.4*var(--u))) color-mix(in srgb,var(--stock) 78%,#fff); }
-.face > *,.stick > * { position:absolute; }
+.box { position:relative; width:calc(111.8*var(--u)); height:calc(293.6*var(--u)); margin-top:calc(65*var(--u)); flex:none; }
+.face { position:absolute; inset:0; overflow:hidden; background:var(--stock); color:var(--ink); box-shadow:inset 0 0 0 max(.5px,calc(.5*var(--u))) color-mix(in srgb,var(--stock) 72%,#fff); }
+.box > * { position:absolute; inset:auto; left:0; top:0; transform-origin:0 0; }
+.box > .face { width:calc(100.4*var(--u)); height:calc(280*var(--u)); }
+.box > .flank { width:calc(50*var(--u)); }
+.flank,.spin .s0,.spin .s1 { background:color-mix(in srgb,var(--stock) 82%,var(--ink)); }
+.mouth { width:calc(100*var(--u)); height:calc(50*var(--u)); background:color-mix(in srgb,var(--stock) 34%,var(--ink)); box-shadow:inset 0 0 0 max(.6px,calc(1.3*var(--u))) color-mix(in srgb,var(--stock) 64%,#fff); }
+.face > *,.stick > *,.peek > * { position:absolute; }
+.bx-count { left:0; right:0; bottom:calc(14*var(--u)); text-align:center; font:italic 400 calc(31*var(--u))/1 var(--display); }
+.bx-count small { display:block; font-size:calc(11.5*var(--u)); margin-top:calc(2*var(--u)); }
 .bx-logo { left:calc(4*var(--u)); top:calc(9*var(--u)); width:calc(92*var(--u)); height:calc(41*var(--u)); }
 .bx-line { left:calc(4*var(--u)); top:calc(54*var(--u)); height:calc(21*var(--u)); width:calc(var(--lw)*var(--u)); }
 .bx-desc { left:calc((var(--lw) + 5.5)*var(--u)); top:calc(54.4*var(--u)); font:italic 800 calc(6.8*var(--u))/calc(7.2*var(--u)) var(--mono); text-transform:uppercase; letter-spacing:.02em; white-space:nowrap; }
@@ -90,6 +95,13 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .turned { left:50%; width:0; height:0; }
 .turned svg { position:absolute; transform:rotate(-90deg); }
 .stick { position:relative; width:calc(51*var(--u)); height:calc(267*var(--u)); flex:none; background:var(--stock); color:var(--ink); -webkit-mask-size:100% 100%; mask-size:100% 100%; }
+/* the ten sticks in the box: only the part near the opening is drawn */
+.peek { --v:calc(.9*var(--u)); display:block; width:calc(51*var(--v)); height:calc(98*var(--v)); background:var(--stock); color:var(--ink); -webkit-mask-size:100% calc(267*var(--v)); mask-size:100% calc(267*var(--v)); -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; overflow:hidden; transition:transform .5s var(--snap); }
+.slot .peek { position:relative; }
+.peek .turned { top:calc(92*var(--v)); }
+.peek .turned svg { width:calc(122*var(--v)); height:calc(29.5*var(--v)); left:calc(-61*var(--v)); top:calc(-14.7*var(--v)); }
+.peek .foil { background-size:100% calc(267*var(--v)); background-repeat:no-repeat; }
+.peek::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent calc(9*var(--v)),color-mix(in srgb,color-mix(in srgb,var(--stock) 44%,var(--ink)) 88%,transparent) calc(32*var(--v))); }
 .stick .turned { top:calc(92*var(--u)); }
 .stick .turned svg { width:calc(122*var(--u)); height:calc(29.5*var(--u)); left:calc(-61*var(--u)); top:calc(-14.7*var(--u)); }
 .st-art { left:calc(5*var(--u)); width:calc(41*var(--u)); top:calc(161*var(--u)); height:calc(66*var(--u)); -webkit-mask-size:contain; mask-size:contain; }
@@ -112,22 +124,27 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .shutter i { background:var(--bg); margin-inline:-1px; }
 .word { grid-area:1/1/2/4; z-index:-1; display:grid; color:var(--hi); }
 .word svg { grid-area:1/1; width:100%; height:auto; max-height:36vh; overflow:hidden; }
-.stage { position:absolute; left:50%; bottom:120px; width:min(48vw,620px); margin-left:calc(min(48vw,620px)/-2); height:min(62vh,590px); display:grid; place-items:center; perspective:1700px; touch-action:pan-y; cursor:grab; filter:drop-shadow(5px -4px 0 var(--bg)) drop-shadow(-13px 7px 0 var(--cast)); }
+.stage { position:absolute; left:50%; bottom:120px; width:min(48vw,620px); margin-left:calc(min(48vw,620px)/-2); height:min(62vh,590px); display:grid; place-items:end center; perspective:1700px; touch-action:pan-y; cursor:grab; filter:drop-shadow(5px -4px 0 var(--bg)) drop-shadow(-13px 7px 0 var(--cast)); }
 .stage.dragging { cursor:grabbing; }
-.pack { position:relative; --u:calc(min(62vh,590px)/280); width:calc(100*var(--u)); height:calc(280*var(--u)); transform-style:preserve-3d; margin-left:calc(-34*var(--u)); }
+.pack { position:relative; --u:calc(min(62vh,590px)/332); width:calc(100*var(--u)); height:calc(280*var(--u)); transform-style:preserve-3d; margin-left:calc(-44*var(--u)); }
 .spin { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .85s var(--snap); will-change:transform; }
 .dragging .spin { transition:none; }
 .spin .face { backface-visibility:hidden; -webkit-backface-visibility:hidden; }
-.spin .f0 { transform:translateZ(calc(17*var(--u))); }
-.spin .f1 { transform:rotateY(180deg) translateZ(calc(17*var(--u))); }
-.spin .s0,.spin .s1 { width:calc(34*var(--u)); left:calc(33*var(--u)); right:auto; background:color-mix(in srgb,var(--stock) 82%,var(--ink)); }
+.spin .f0 { transform:translateZ(calc(25*var(--u))); }
+.spin .f1 { transform:rotateY(180deg) translateZ(calc(25*var(--u))); }
+.spin .s0,.spin .s1 { width:calc(50*var(--u)); left:calc(25*var(--u)); right:auto; }
 .spin .s0 { transform:rotateY(90deg) translateZ(calc(50*var(--u))); }
 .spin .s1 { transform:rotateY(-90deg) translateZ(calc(50*var(--u))); }
-.spin .lid { height:calc(34*var(--u)); bottom:auto; background:color-mix(in srgb,var(--stock) 72%,#fff); transform:rotateX(90deg) translateZ(calc(17*var(--u))); }
-.spin .turned { top:calc(118*var(--u)); }
-.spin .turned svg { width:calc(170*var(--u)); height:calc(20*var(--u)); left:calc(-85*var(--u)); top:calc(-10*var(--u)); }
-.lean { position:absolute; left:calc(98*var(--u)); bottom:calc(-3*var(--u)); transform:translateZ(calc(46*var(--u))) rotate(12.5deg); transform-origin:50% 100%; }
-.lean .stick { --u:calc(min(62vh,590px)/330); }
+.wall { position:absolute; inset:0 0 auto; height:calc(80*var(--u)); background:color-mix(in srgb,var(--stock) 40%,var(--ink)); box-shadow:inset 0 calc(1.4*var(--u)) color-mix(in srgb,var(--stock) 64%,#fff); backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.w0 { transform:translateZ(calc(-24.8*var(--u))); } .w1 { transform:rotateY(180deg) translateZ(calc(-24.8*var(--u))); }
+.wall.w2,.wall.w3 { width:calc(50*var(--u)); left:calc(25*var(--u)); right:auto; }
+.w2 { transform:rotateY(90deg) translateZ(calc(-49.8*var(--u))); } .w3 { transform:rotateY(-90deg) translateZ(calc(-49.8*var(--u))); }
+.slot { position:absolute; left:0; top:0; width:calc(45.9*var(--u)); transform-origin:0 0; transform:translate3d(calc(var(--x)*var(--u)),calc((22 + 11.5*var(--a))*-1*var(--u)),calc(var(--z)*var(--u))) rotateY(var(--turn)); transition:transform .7s var(--snap) .1s; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.flip .slot { --a:var(--b) !important; }
+.face .turned { top:calc(110*var(--u)); }
+.face .turned svg { width:calc(176*var(--u)); height:calc(30*var(--u)); left:calc(-88*var(--u)); top:calc(-15*var(--u)); }
+.lean { position:absolute; left:calc(114*var(--u)); bottom:calc(-3*var(--u)); transform:translateZ(calc(46*var(--u))) rotate(12.5deg); transform-origin:50% 100%; }
+.lean .stick { --u:calc(min(62vh,590px)/380); }
 .lean .stick + .stick { position:absolute; inset:0; }
 
 .tabs { display:inline-flex; gap:4px; }
@@ -201,8 +218,8 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .lane[data-line="night"] .lane-art { color:color-mix(in srgb,var(--stock) 38%,var(--dark)); }
 .lane[data-line="run"] .lane-art { color:color-mix(in srgb,var(--ink) 34%,var(--stock)); }
 .lane[data-line="hydrate"] .lane-art { color:color-mix(in srgb,var(--stock) 52%,#fff); }
-.lane-pack { --u:clamp(1.02px,.098vw,1.6px); position:absolute; left:var(--px,50%); top:6%; transform:translateX(-50%) rotate(12.5deg); transition:transform .55s var(--snap); }
-.lane-pack::before { content:""; position:absolute; inset:0; background:var(--cast); transform:translate(calc(-14*var(--u)),calc(10*var(--u))); }
+.lane-pack { --u:clamp(.86px,.084vw,1.4px); filter:drop-shadow(calc(-9*var(--u)) calc(7*var(--u)) 0 var(--cast)); position:absolute; left:var(--px,50%); top:6%; transform:translateX(-50%) rotate(12.5deg); transition:transform .55s var(--snap); }
+.js .lane:not(.in) .box { --up:0; } .lane .peek { transition-delay:.35s; }
 .lane:nth-child(1) { --px:63%; --cx:37.5%; } .lane:nth-child(2) { --px:50%; --cx:17%; } .lane:nth-child(3) { --px:43%; --cx:16%; }
 .lane-copy { position:absolute; left:var(--cx); bottom:7%; display:grid; justify-items:start; gap:14px; }
 .lane-copy h3 { color:var(--hi); }
@@ -225,12 +242,12 @@ h2,h3 { text-wrap:balance; font:italic 400 1em/1.08 var(--display); text-transfo
 .shop-head .tabs { padding-left:6px; }
 .shelf { display:grid; grid-template-columns:repeat(5,1fr); gap:clamp(14px,1.8vw,30px); }
 .item-card { min-width:0; display:grid; gap:18px; }
-.duo { --u:clamp(.98px,.106vw,1.6px); position:relative; isolation:isolate; display:flex; align-items:flex-end; gap:calc(2*var(--u)); width:max-content; margin-inline:auto; text-align:left; }
+.duo { --u:clamp(.9px,.097vw,1.48px); position:relative; isolation:isolate; display:flex; align-items:flex-end; gap:calc(2*var(--u)); width:max-content; margin-inline:auto; text-align:left; }
 .duo::before { content:""; position:absolute; z-index:-1; left:0; right:0; bottom:0; height:62%; background:var(--cast); transform-origin:0 100%; transform:skewX(var(--lean)) translateX(calc(8*var(--u))); }
 .duo > * { transition:transform .4s var(--snap); }
 .js .shelf:not(.in) .duo > * { transform:translate(-26px,120px); } .shelf.in .duo > * { transition-delay:calc(var(--i)*55ms); }
-@media (hover:hover) { .shelf.in .duo:hover > * { transition-delay:0s; } .shelf.in .duo:hover .box { transform:translate(4px,-18px); } .shelf.in .duo:hover .stick { transform:translate(9px,-40px); } }
-.item-foot { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; width:min(100%,calc(153*clamp(.98px,.106vw,1.6px))); margin-inline:auto; }
+@media (hover:hover) { .shelf.in .duo:hover > * { transition-delay:0s; } .js .shelf:not(.in) .box { --up:0; } .shelf.in .duo:hover .box { --up:1.3; transform:translate(4px,-10px); } .shelf.in .duo:hover .stick { transform:translate(9px,-40px); } }
+.item-foot { display:flex; align-items:flex-end; justify-content:space-between; gap:8px; width:min(100%,calc(165*clamp(.9px,.097vw,1.48px))); margin-inline:auto; }
 .item-foot h3 { font-size:clamp(22px,2vw,31px); }
 .item-foot p { font:400 19px/1.2 var(--display); }
 .item-foot small { display:block; margin:3px 0 0; font-size:13px; }
@@ -318,7 +335,7 @@ dialog::backdrop { background:color-mix(in srgb,var(--ink) 66%,transparent); }
 .cart header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; } .cart h2 { font-size:38px; color:var(--hi); }
 .cart ul { overflow:auto; flex:1; display:grid; align-content:start; gap:8px; }
 .item { display:grid; grid-template-columns:70px 1fr auto; gap:16px; align-items:center; background:var(--soft); padding:12px 14px; }
-.item-pic { --u:.36px; display:flex; justify-content:center; } .item-pic .stick { margin-inline:-1px; }
+.item-pic { --u:.31px; display:flex; justify-content:center; } .item-pic .stick { margin-inline:-1px; }
 .item strong { font:italic 400 22px/1.15 var(--display); text-transform:uppercase; display:block; } .item small { font-size:14px; }
 .item .stepper { margin:4px 0 0 -10px; } .item .stepper button { width:38px; height:36px; }
 .item .sum { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; display:grid; justify-items:end; gap:8px; }
@@ -333,10 +350,10 @@ dialog::backdrop { background:color-mix(in srgb,var(--ink) 66%,transparent); }
 /* ---- medium ---- */
 @media (max-width:1180px) and (min-width:861px) {
   .hero { grid-template-columns:minmax(250px,1fr) minmax(200px,.8fr) 288px; column-gap:12px; }
-  .stage { height:min(54vh,460px); } .pack { --u:calc(min(54vh,460px)/280); } .lean .stick { --u:calc(min(54vh,460px)/330); }
+  .stage { height:min(54vh,460px); } .pack { --u:calc(min(54vh,460px)/332); } .lean .stick { --u:calc(min(54vh,460px)/380); }
   .hero-copy { max-width:250px; } .tabs span { padding:0 14px; font-size:17px; }
   .item-foot { flex-direction:column; align-items:flex-start; } .set { grid-template-columns:auto 1fr auto; align-content:center; row-gap:10px; } .set-fan { grid-row:1/3; width:280px; margin-left:18px; } .stage { left:45%; }
-  .lane-pack { --u:.9px; } .lane-copy p { font-size:15.5px; max-width:21ch; } .set-price { grid-column:2; grid-row:2; align-self:start; } .set-copy { align-self:end; } .set .btn { grid-column:3; grid-row:1/3; }
+  .lane-pack { --u:.78px; } .lane-copy p { font-size:15.5px; max-width:21ch; } .set-price { grid-column:2; grid-row:2; align-self:start; } .set-copy { align-self:end; } .set .btn { grid-column:3; grid-row:1/3; }
   .quotes p { max-width:66%; }
 }
 @media (min-width:861px) and (max-height:760px) {
@@ -353,16 +370,16 @@ dialog::backdrop { background:color-mix(in srgb,var(--ink) 66%,transparent); }
   .hero { display:flex; flex-direction:column; align-items:center; padding:68px 20px 30px; min-height:0; }
   .word { width:100%; height:min(46vw,200px); } .word svg { max-height:100%; }
   .stage { --s:min(46svh,390px); position:relative; left:auto; bottom:auto; margin:calc(min(46svh,390px)*-.17) 0 0; width:100%; height:var(--s); }
-  .pack { --u:calc(min(46svh,390px)/280); } .lean .stick { --u:calc(min(46svh,390px)/330); }
+  .pack { --u:calc(min(46svh,390px)/332); } .lean .stick { --u:calc(min(46svh,390px)/380); }
   .hero > .tabs { order:1; align-self:center; margin:24px 0 24px; } .picker { order:2; } .hero-copy { order:3; } .panel { order:4; } .name[data-long] { font-size:clamp(50px,14.4vw,66px); } .tabs span { padding:0 18px; }
   .picker { gap:4px; width:100%; justify-content:center; } .thumbs { gap:6px; } .picker .ico { display:none; }
   .thumbs button { font-size:12px; } .chip { width:clamp(54px,16.6vw,76px); height:50px; }
   .hero-copy { max-width:440px; width:100%; padding:20px 0 0; } .name { font-size:clamp(54px,17vw,78px); } .desc { font-size:17px; }
   .panel { width:100%; max-width:460px; margin:22px 0 0; padding:22px 18px; gap:18px; } .addons label { min-height:44px; }
   .lanes { grid-template-columns:1fr; margin:0; height:auto; } .lane { transform:none; height:660px; margin:0; } .lane-in { inset:0; transform:none; } .lane-art { -webkit-mask-size:cover; mask-size:cover; }
-  .lane:nth-child(n) { --px:58%; } .lane-pack { --u:1.02px; top:34px; } .lane-copy { left:20px; right:20px; bottom:30px; } .lane-copy h3 svg { height:104px; width:calc(104px*var(--ar)); }
+  .lane:nth-child(n) { --px:58%; } .lane-pack { --u:.92px; top:24px; } .lane-copy { left:20px; right:20px; bottom:30px; } .lane-copy h3 svg { height:104px; width:calc(104px*var(--ar)); }
   .lane:nth-child(n) .lane-pack { transition-delay:0s; }
-  .shelf { grid-template-columns:1fr 1fr; gap:36px 12px; } .duo { --u:min(1.06px,.262vw); } .item-foot { width:100%; }
+  .shelf { grid-template-columns:1fr 1fr; gap:36px 12px; } .duo { --u:min(.98px,.243vw); } .item-foot { width:100%; }
   .item-card:last-child { grid-column:1/-1; } .item-card:last-child .item-foot { width:calc(50% - 6px); }
   .set { grid-template-columns:1fr auto; padding:0 20px 26px; gap:8px 14px; } .set-fan { grid-column:1/-1; width:100%; height:190px; clip-path:inset(-60px -60px 0 -60px); } .set-copy { grid-column:1/-1; } .set .btn { grid-column:2; }
   .how-in { grid-template-columns:1fr; } .how-row b { font-size:clamp(66px,20.5vw,120px); } .demo { --u:1.3px; margin-top:20px; }
@@ -691,7 +708,26 @@ const front = (l, f) => `
   <i class="bx-art art a-${f}-${l}"></i>
   <svg class="bx-name"><use href="#w-${f}"/></svg>`;
 const side = (l) => `<span class="turned"><svg><use href="#c-${l}"/></svg></span>`;
-const box = (l, f) => `<div class="box" data-f="${f}"><div class="face">${front(l, f)}</div></div>`;
+const stamp = '<b class="bx-count">10<small>x 15 g</small></b>';
+
+/* Ten sticks stand in every box: two across, five deep. Each row further back stands a little taller, so all ten show. */
+const BOX = { w: 100, h: 280, d: 50 };
+const SLOTS = [4, 3, 2, 1, 0].flatMap((row) => [0, 1].map((col) => ({ row, x: 3.4 + col * 47.4, z: 19 - row * 9.5 })));   // back row first
+const peek = (l, f, attrs = '') => `<i class="peek a-foil-shape" data-f="${f}" ${attrs}><span class="turned"><svg><use href="#c-${l}"/></svg></span><i class="foil a-foil-shade"></i></i>`;
+
+/* A box that stands still is drawn flat, in the same view as the one that turns: every side is one 2D matrix, so it stays sharp and cheap. */
+const box = (() => {
+  const yaw = -25 * Math.PI / 180, pitch = 13 * Math.PI / 180, c = Math.cos(yaw), s = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const view = (x, y, z) => [x * c + z * s, y * cp + (z * c - x * s) * sp], n = (v) => +v.toFixed(3);
+  const [hw, hh, hd] = [BOX.w / 2, BOX.h / 2, BOX.d / 2], ox = view(-hw, 0, hd)[0], oy = view(-hw, -hh, -hd)[1];
+  const put = ([x, y], m, rise = '') => `style="transform:translate(calc(${n(x - ox)}*var(--u)),calc(${n(y - oy)}*var(--u)${rise})) matrix(${m.map(n)},0,0)"`;
+  const facing = [c, -s * sp, 0, cp];
+  return (l, f) => `<div class="box" data-f="${f}">
+    <i class="mouth" ${put(view(-hw, -hh, -hd), [c, -s * sp, s, c * sp])}></i>
+    ${SLOTS.map((k) => peek(l, f, put(view(k.x - hw, -hh, k.z), facing, ` - var(--up,1)*${n((22 + k.row * 11.5) * cp)}*var(--u)`))).join('')}
+    <div class="face flank" ${put(view(hw, -hh, hd), [-s, -c * sp, 0, cp])}>${side(l)}${stamp}</div>
+    <div class="face" ${put(view(-hw, -hh, hd), facing)}>${front(l, f)}</div></div>`;
+})();
 const stick = (l, f) => `<div class="stick a-foil-shape" data-f="${f}"><span class="turned"><svg><use href="#c-${l}"/></svg></span><i class="st-art art a-${f}-stick"></i><b>15 g</b><i class="foil a-foil-shade"></i></div>`;
 
 /* ---- build the repeated markup ---- */
@@ -764,15 +800,20 @@ function closeShutter(from) {
 
 /* ---- hero: the box turns to the new print, the stick is swapped along its length ---- */
 const spin = $('[data-spin]'), lean = $('[data-lean]'), stage = $('[data-stage]');
-const REST = -20;
+const REST = -29;
 let turn = 0;
-spin.innerHTML = '<div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div><div class="face lid"></div>';
-const angle = (extra = 0) => `rotateX(-3deg) rotateY(${turn * 180 + REST + extra}deg)`;
+spin.innerHTML = `<i class="wall w0"></i><i class="wall w1"></i><i class="wall w2"></i><i class="wall w3"></i>
+  ${[0, 1].map((back) => SLOTS.map((k) => `<div class="slot" data-back="${back}" style="--x:${back ? k.x + 45.9 : k.x};--z:${k.z};--a:${k.row};--b:${4 - k.row};--turn:${back * 180}deg"></div>`).join('')).join('')}
+  <div class="face f0"></div><div class="face f1"></div><div class="face s0"></div><div class="face s1"></div>`;
+const angle = (extra = 0) => `rotateX(-11deg) rotateY(${turn * 180 + REST + extra}deg)`;
 function setPack(dir) {
   turn += dir;
   const face = $(turn & 1 ? '.f1' : '.f0', spin), other = $(turn & 1 ? '.f0' : '.f1', spin);
   face.innerHTML = front(line, flavour); face.dataset.f = flavour; face.removeAttribute('aria-hidden'); other.setAttribute('aria-hidden', 'true');
-  $$('.s0,.s1,.lid', spin).forEach((s) => { s.dataset.f = flavour; if (!s.matches('.lid')) s.innerHTML = side(line); });
+  $$('.s0,.s1,.wall', spin).forEach((s) => { s.dataset.f = flavour; if (s.matches('.face')) s.innerHTML = side(line) + stamp; });
+  // the sticks are printed on both sides, so the far side carries the next flavour before the box turns
+  $$(`.slot[data-back="${turn & 1}"]`, spin).forEach((s) => { s.innerHTML = peek(line, flavour); });
+  spin.classList.toggle('flip', !!(turn & 1));   // the rows trade heights on the way round, so the tall ones always end up at the back
   spin.style.transform = angle();
   const old = $$('.stick', lean); old.slice(0, -1).forEach((n) => n.remove());
   const prev = old.at(-1);
