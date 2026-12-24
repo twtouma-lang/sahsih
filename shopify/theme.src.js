@@ -176,8 +176,8 @@ function start() {
     order.extras.clear();
     $('.hero-copy')?.setAttribute('aria-live', byItself ? 'off' : 'polite');
     if (!dir) paintPage();
-    else if (byItself && !vis.hero) melt(() => { paintPage(); demo.refresh(); });
-    else sweep(() => { if (top) scrollTo({ top: 0, behavior: 'instant' }); paintPage(); demo.refresh(); }, dir);
+    else if (byItself && !vis.hero) melt(() => { holdPlace(paintPage); demo.refresh(); });
+    else sweep(() => { if (top) { scrollTo({ top: 0, behavior: 'instant' }); paintPage(); } else holdPlace(paintPage); demo.refresh(); }, dir);
     if (dir) noteVariant();
   }
   const noteVariant = () => { const v = isProduct && !data.design && variantOf(line, slot()); if (v) history.replaceState(history.state, '', `${location.pathname}?variant=${v.id}`); };     // a copied link opens on the same choice

@@ -12,7 +12,9 @@
 {%- if show -%}
 <section class="sci" id="science">
   <div class="sci-cut" aria-hidden="true" data-sci-art><i class="sci-art art a-{{ settings.start_flavour }}-{{ line }}"></i></div>
-  <div class="sci-in" aria-live="polite">
+  <div class="sci-in">
+    {%- if section.blocks.size == 3 and request.page_type != 'product' %}{% render 'line-tabs', group: 'science', active: line %}{% endif -%}
+    <div class="sci-lines" aria-live="polite">
     {%- for block in section.blocks -%}
       <div data-for-line="{{ block.settings.line }}"{% if block.settings.line != line %} hidden{% endif %} {{ block.shopify_attributes }}>
         <header><h2>{{ block.settings.heading | escape }}</h2><p>{{ block.settings.intro | escape }}</p></header>
@@ -29,6 +31,7 @@
         </dl>
       </div>
     {%- endfor -%}
+    </div>
     {%- if section.settings.fine != blank %}<p class="fine">{{ section.settings.fine | escape }}</p>{% endif -%}
   </div>
 </section>

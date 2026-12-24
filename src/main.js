@@ -111,6 +111,11 @@ $('[data-thumbs]').innerHTML = FLAVOURS.map((f) =>
   `<button type="button" data-pick="${f.id}" data-f="${f.id}" aria-pressed="false"><span class="chip"><i class="art a-${f.id}-stick"></i></span>${f.name}</button>`).join('');
 $('[data-ticker]').innerHTML = [...LINES, ...LINES, ...LINES, ...LINES].map((l) => `<svg viewBox="0 0 ${1531 + WORDS[l.id].w} 695"><use href="#c-${l.id}"/></svg>`).join('');
 
+$('[data-science]').innerHTML = LINES.map((l) => `
+  <div data-for-line="${l.id}" hidden><header><h2>${l.title}</h2><p>${l.intro}</p></header>
+    <dl>${l.facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></div>`).join('');
+$('[data-science]').insertAdjacentHTML('afterend', `<p class="fine">${TBC}</p>`);
+
 $('[data-lanes]').innerHTML = LINES.map((l) => `
   <article class="lane" data-line="${l.id}" data-f="${l.flavour}">
     <h3 aria-label="Sahsih ${l.name}"><svg viewBox="0 0 ${WORDS[l.id].w} 695" style="--ar:${WORDS[l.id].w / 695}"><use href="#w-${l.id}"/></svg></h3>
@@ -374,10 +379,16 @@ function show(next, dir, { byItself = false, top = false } = {}) {
   order.extras.clear();
   $('.hero-copy').setAttribute('aria-live', byItself ? 'off' : 'polite');
   if (!dir) paintPage();
-  else if (byItself && !vis.hero) melt(() => { paintPage(); demo.refresh(); });
-  else sweep(() => { if (top) scrollTo({ top: 0, behavior: 'instant' }); paintPage(); demo.refresh(); }, dir);
+  else if (byItself && !vis.hero) melt(() => { holdPlace(paintPage); demo.refresh(); });
+  else sweep(() => { if (top) { scrollTo({ top: 0, behavior: 'instant' }); paintPage(); } else holdPlace(paintPage); demo.refresh(); }, dir);
 }
 /* @shared melt */
+function holdPlace(paint) {      // Safari lets the page slide when something further up changes height: put what is on screen back where it was
+  const mid = innerHeight / 2, here = !CSS.supports('overflow-anchor: auto') && $$('section').find((s) => { const r = s.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+  const was = here ? here.getBoundingClientRect().top : 0;
+  paint();
+  const slid = here ? here.getBoundingClientRect().top - was : 0; if (slid) scrollBy({ top: slid, behavior: 'instant' });
+}
 let melted;
 function melt(paint) {           // further down the page, where people are reading, the colours just melt into each other
   clearTimeout(melted); if (!calm.matches) root.classList.add('glide');
@@ -403,8 +414,7 @@ function renderLine() {
   $('[data-set-fan]').innerHTML = FLAVOURS.map((f) => stick(l.id, f.id)).join('');
   $('[data-set-text]').textContent = `All five flavours of ${l.name}. Five boxes, 50 sticks.`;
   $('[data-when]').textContent = l.when;
-  $('[data-science]').innerHTML = `<header><h2>${l.title}</h2><p>${l.intro}</p></header>
-    <dl>${l.facts.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl><p class="fine">${TBC}</p>`;
+  $$('[data-for-line]').forEach((el) => { el.hidden = el.dataset.forLine !== line; });
 }
 
 /* ---- configurator ---- */
