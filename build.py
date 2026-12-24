@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Packs src/ into one self-contained index.html (fonts, images, CSS and JS inlined).
+"""Packs src/ into one self-contained index.html (fonts, artwork, CSS and JS inlined).
 
 Run:  python3 build.py
 """
@@ -11,6 +11,7 @@ import re
 ROOT = pathlib.Path(__file__).parent
 SRC = ROOT / "src"
 MIME = {".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2"}
+WORD_GAP = -30  # the lean lets "SAHSIH" and the line name tuck together
 
 
 def data_uri(path):
@@ -29,20 +30,44 @@ def icon(path):
     return f'<symbol id="i-{path.stem}" viewBox="0 0 256 256">{body}</symbol>'
 
 
+def paths(word):
+    return "".join(f'<path d="{d}"/>' for d in word["d"])
+
+
+words = json.loads((SRC / "art" / "words.json").read_text())
+LINES = ("night", "run", "hydrate")
+symbols = []
+for name, w in words.items():
+    # flavour names stretch to the width of the pack; the logo and line names never distort
+    fit = "" if name == "sahsih" or name in LINES else ' preserveAspectRatio="none"'
+    symbols.append(f'<symbol id="w-{name}" viewBox="0 0 {w["w"]} {w["h"]}"{fit}>{paths(w)}</symbol>')
+for name in LINES:
+    x = words["sahsih"]["w"] + WORD_GAP
+    symbols.append(
+        f'<symbol id="c-{name}" viewBox="0 0 {x + words[name]["w"]} 695">{paths(words["sahsih"])}'
+        f'<g transform="translate({x} 0)">{paths(words[name])}</g></symbol>'
+    )
+
+art = []
+for p in sorted((SRC / "art").glob("*.webp")):
+    uri = data_uri(p)
+    prop = f"background-image:url({uri})" if p.stem == "foil-shade" else f"-webkit-mask-image:url({uri});mask-image:url({uri})"
+    art.append(f".a-{p.stem}{{{prop}}}")
+
 fonts = "\n".join([
     font("Anton", "anton.woff2", "normal", 400),
-    font("Playfair Display", "playfair-italic.woff2", "italic", "400 900"),
     font("Archivo", "archivo.woff2", "normal", "100 900"),
+    font("JetBrains Mono", "mono-italic.woff2", "italic", "100 800"),
 ])
-letters = (SRC / "img" / "letters.json").read_text()
-images = {p.stem: data_uri(p) for p in sorted((SRC / "img").glob("*.webp"))}
 
 parts = {
-    "{{css}}": (SRC / "style.css").read_text().replace("{{fonts}}", fonts),
+    "{{css}}": (SRC / "style.css").read_text().replace("{{fonts}}", fonts) + "\n" + "\n".join(art),
     "{{icons}}": "".join(icon(p) for p in sorted((SRC / "icons").glob("*.svg"))),
-    "{{data:favicon.png}}": data_uri(SRC / "img" / "favicon.png"),
-    "{{images}}": json.dumps(images),
-    "{{js}}": (SRC / "main.js").read_text().replace("{{letters}}", letters),
+    "{{words}}": "".join(symbols),
+    "{{data:favicon.png}}": data_uri(SRC / "favicon.png"),
+    "{{js}}": (SRC / "main.js").read_text().replace(
+        "{{letters}}", json.dumps({k: words[k] for k in ("sahsih", *LINES)}, separators=(",", ":"))
+    ),
 }
 
 html = (SRC / "page.html").read_text()

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" data-flavour="berry">
+<html lang="en" data-line="night" data-flavour="berry">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sahsih: Tear it. Squeeze it. Carry on.</title>
-<meta name="description" content="Sahsih is a 15 g hangover jelly stick: milk thistle for your liver, electrolytes for the rest of you, B vitamins because you skipped breakfast. Five flavours, no water.">
-<meta name="theme-color" content="#6a2c91">
+<title>Sahsih: Night, Run and Hydrate jelly sticks</title>
+<meta name="description" content="15 g jelly sticks in five flavours. Sahsih Night is for hangovers, Sahsih Run is for runners, Sahsih Hydrate is full of electrolytes. No water needed.">
+<meta name="theme-color" content="#24000f">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Sahsih: Tear it. Squeeze it. Carry on.">
-<meta property="og:description" content="A 15 g hangover jelly stick. Milk thistle, electrolytes, B vitamins. Five flavours, no water.">
+<meta property="og:title" content="Sahsih: Night, Run and Hydrate jelly sticks">
+<meta property="og:description" content="Night is for hangovers. Run is for runners. Hydrate is full of electrolytes. 15 g jelly sticks in five flavours.">
 <link rel="icon" type="image/png" href="{{data:favicon.png}}">
 <style>
 {{css}}
@@ -18,56 +18,49 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 {{icons}}
+{{words}}
 </svg>
 
 <a class="skip" href="#shop">Skip to the shop</a>
 
 <header class="nav" id="top">
-  <a class="nav-logo" href="#top" aria-label="Sahsih home"><img data-img="logo" alt="Sahsih" width="420" height="140"></a>
+  <a class="nav-logo" href="#top" aria-label="Sahsih home"><svg viewBox="0 0 1561 695"><use href="#w-sahsih"/></svg></a>
   <nav class="nav-links" aria-label="Main">
-    <a href="#top" aria-current="page">Home</a>
     <a href="#shop">Shop</a>
-    <a href="#science">Science</a>
+    <a href="#lines">Three lines</a>
     <a href="#when">When to take it</a>
+    <a href="#science">Science</a>
   </nav>
   <div class="nav-actions">
-    <a class="pill ghost only-wide" href="#full-set">The Full Set</a>
-    <button class="pill solid" type="button" data-open-cart>Cart <span class="count" data-cart-count>0</span></button>
-    <button class="round only-narrow" type="button" data-open-menu aria-label="Open menu"><svg><use href="#i-list"/></svg></button>
+    <button class="btn" type="button" data-open-cart><span>Cart</span> <b class="count" data-cart-count>0</b></button>
+    <button class="ico only-narrow" type="button" data-open-menu aria-label="Open menu"><svg><use href="#i-list"/></svg></button>
   </div>
 </header>
 
 <main>
 
   <!-- ============ HERO ============ -->
-  <section class="hero" id="hero" aria-roledescription="carousel" aria-label="Pick a flavour">
-
-    <div class="ghost-word" aria-hidden="true" data-ghost></div>
+  <section class="hero" id="hero" aria-label="Choose your Sahsih">
+    <div class="shutter" aria-hidden="true" data-shutter></div>
+    <h1 class="word" data-word></h1>
 
     <div class="stage" data-stage>
-      <div class="floats" aria-hidden="true" data-floats></div>
-      <div class="pack-float">
-        <div class="pack-holder" data-pack></div>
+      <div class="pack">
+        <div class="spin" data-spin></div>
+        <div class="lean" data-lean></div>
       </div>
-      <div class="ground" aria-hidden="true"></div>
     </div>
 
-    <div class="hero-copy">
-      <h1 class="kicker">Hangover jelly stick</h1>
-      <div aria-live="polite">
-        <h2 class="line name" data-line="name"><span>Berry</span></h2>
-        <p class="line tag" data-line="tag"><span>Deep and jammy.</span></p>
-        <p class="line desc" data-line="desc"><span>Dark fruit, soft jelly, zero chalk. Milk thistle, electrolytes and B vitamins in 15&nbsp;g. No water needed.</span></p>
-      </div>
-      <ul class="chips" aria-label="Key ingredients">
-        <li>Milk thistle</li><li>Electrolytes</li><li>B1, B6, B12</li>
-      </ul>
-      <p class="price"><span class="price-num" data-price>$24.00</span> <span class="price-unit" data-price-unit>box of 10</span></p>
+    <div class="tabs" data-tabs="hero" role="radiogroup" aria-label="Product line"></div>
+
+    <div class="hero-copy" aria-live="polite">
+      <h2 class="swap name" data-swap="name"></h2>
+      <p class="swap desc" data-swap="desc"></p>
+      <p class="price"><span data-price>$24.00</span> <small data-price-unit>box of 10</small></p>
     </div>
 
     <form class="panel" id="make-it-yours" aria-label="Make it yours" data-panel>
       <h2>Make it yours</h2>
-
       <fieldset>
         <legend>Size</legend>
         <div class="seg">
@@ -75,151 +68,93 @@
           <label><input type="radio" name="size" value="set"><span>Full Set<small>50 sticks</small></span></label>
         </div>
       </fieldset>
-
       <fieldset>
-        <legend>Taking it</legend>
-        <div class="seg">
-          <label><input type="radio" name="when" value="before" checked><span>Before</span></label>
-          <label><input type="radio" name="when" value="during"><span>During</span></label>
-          <label><input type="radio" name="when" value="after"><span>After</span></label>
-        </div>
-        <p class="tip" data-tip aria-live="polite">One stick on the way out.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Add another box</legend>
+        <legend data-addon-label>Add a box of Berry from</legend>
         <div class="addons" data-addons></div>
       </fieldset>
-
       <div class="buy">
         <div class="stepper">
           <button type="button" data-qty="-1" aria-label="One fewer"><svg><use href="#i-minus"/></svg></button>
           <output data-qty-out aria-live="polite">1</output>
           <button type="button" data-qty="1" aria-label="One more"><svg><use href="#i-plus"/></svg></button>
         </div>
-        <button class="add" type="submit" data-add><span>Add</span><span data-total>$24.00</span></button>
+        <button class="btn add" type="submit" data-add><span>Add</span><span data-total>$24.00</span></button>
       </div>
     </form>
 
     <div class="picker">
-      <div class="picker-row">
-        <button class="round" type="button" data-step="-1" aria-label="Previous flavour"><svg><use href="#i-caret-left"/></svg></button>
-        <div class="thumbs" role="group" aria-label="Flavours" data-thumbs></div>
-        <button class="round" type="button" data-step="1" aria-label="Next flavour"><svg><use href="#i-caret-right"/></svg></button>
-      </div>
-      <div class="picker-foot" aria-hidden="true"><span class="bar"><i data-bar></i></span>Drag to explore</div>
+      <button class="ico" type="button" data-step="-1" aria-label="Previous flavour"><svg><use href="#i-caret-left"/></svg></button>
+      <div class="thumbs" role="group" aria-label="Flavours" data-thumbs></div>
+      <button class="ico" type="button" data-step="1" aria-label="Next flavour"><svg><use href="#i-caret-right"/></svg></button>
     </div>
   </section>
 
   <!-- ============ TICKER ============ -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      <span>Replenish</span><i></i><span>Rebalance</span><i></i><span>Feel good</span><i></i><span>15 g stick</span><i></i><span>10 per box</span><i></i><span>No water needed</span><i></i>
-      <span>Replenish</span><i></i><span>Rebalance</span><i></i><span>Feel good</span><i></i><span>15 g stick</span><i></i><span>10 per box</span><i></i><span>No water needed</span><i></i>
-    </div>
-  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track" data-ticker></div></div>
 
-  <!-- ============ SHOP ============ -->
-  <section class="light" id="shop">
-    <div class="wrap">
-      <header class="head" data-reveal>
-        <h2>Five flavours.<em>No excuses.</em></h2>
-        <p>Tap the plus to add a box straight to your cart, or open a flavour to make it yours.</p>
-      </header>
-      <div class="cards" data-cards></div>
-    </div>
+  <!-- ============ THE THREE LINES ============ -->
+  <section class="lines" id="lines">
+    <h2 class="sr">Three lines: Night, Run and Hydrate</h2>
+    <div class="lanes" data-lanes></div>
   </section>
 
-  <!-- ============ BOXES ============ -->
-  <section class="dark" id="boxes">
+  <!-- ============ SHOP ============ -->
+  <section class="sec" id="shop">
     <div class="wrap">
-      <header class="head with-nav" data-reveal>
-        <div>
-          <h2>Ten to a box.<em>None to spare.</em></h2>
-          <p>Every box holds 10 × 15&nbsp;g sticks, 150&nbsp;g total. Tap any photo to see it up close.</p>
-        </div>
-        <div class="rail-nav">
-          <button class="round" type="button" data-rail="-1" aria-label="Scroll back"><svg><use href="#i-caret-left"/></svg></button>
-          <button class="round" type="button" data-rail="1" aria-label="Scroll forward"><svg><use href="#i-caret-right"/></svg></button>
-        </div>
+      <header class="head shop-head">
+        <h2 data-reveal>Five flavours. No excuses.</h2>
+        <div class="tabs" data-tabs="shop" role="radiogroup" aria-label="Product line"></div>
       </header>
+      <div class="shelf" data-shelf></div>
+      <article class="set" id="full-set">
+        <div class="set-fan" aria-hidden="true" data-set-fan></div>
+        <div class="set-copy">
+          <h3>The Full Set</h3>
+          <p data-set-text>All five flavours of Night. Five boxes, 50 sticks.</p>
+        </div>
+        <p class="set-price" data-set-price>$105.00</p>
+        <button class="btn" type="button" data-quick="set"><span>Add the set</span></button>
+      </article>
     </div>
-    <div class="rail" data-rail-track tabindex="0" role="region" aria-label="Box photos"></div>
   </section>
 
   <!-- ============ WHEN ============ -->
-  <section class="light" id="when">
-    <div class="wrap">
-      <header class="head" data-reveal>
-        <h2>Tear it. Squeeze it.<em>Carry on.</em></h2>
-        <p>Pocket-sized, so timing is up to you.</p>
-      </header>
-      <div class="moments">
-        <article class="moment m1" data-reveal>
-          <div class="crop"><img data-img-current alt="" loading="lazy"></div>
-          <h3>Before</h3>
-          <p>One stick on the way out. It fits in the pocket that isn't holding your phone.</p>
-        </article>
-        <article class="moment m2" data-reveal>
-          <div class="crop"><img data-img-current alt="" loading="lazy"></div>
-          <h3>During</h3>
-          <p>Somewhere between the second round and the taxi. No water, no glass, no ceremony.</p>
-        </article>
-        <article class="moment m3" data-reveal>
-          <div class="crop"><img data-img-current alt="" loading="lazy"></div>
-          <h3>After</h3>
-          <p>Bedside, or the morning after, whichever version of you gets there first.</p>
-        </article>
-      </div>
+  <section class="sec how" id="when">
+    <div class="wrap how-in" data-how>
+      <h2 class="how-list" aria-label="Tear it. Squeeze it. Carry on.">
+        <span class="how-row"><b>Tear it.</b><i>Rip the top off. No scissors, no glass.</i></span>
+        <span class="how-row"><b>Squeeze it.</b><i>15&nbsp;g of soft jelly, straight from the stick. No water needed.</i></span>
+        <span class="how-row"><b>Carry on.</b><i data-when></i></span>
+      </h2>
+      <div class="demo" aria-hidden="true" data-demo></div>
     </div>
   </section>
 
   <!-- ============ SCIENCE ============ -->
-  <section class="deep" id="science">
-    <div class="wrap science">
-      <header class="head" data-reveal>
-        <h2>Three jobs,<em>one stick.</em></h2>
-        <p>A big night takes three things off you: your liver works overtime, your fluids and salts go out the window, and your B vitamins go with them. Each stick is built around those three.</p>
-        <p class="fine">Full quantitative panel and allergen statement to be confirmed before launch.</p>
-      </header>
-      <dl class="jobs">
-        <div data-reveal>
-          <dt><svg><use href="#i-leaf"/></svg>Milk thistle<small>Liver support</small></dt>
-          <dd>The organ doing the actual cleanup gets the headline ingredient. Milk thistle is the classic botanical for it, and it's in every stick.</dd>
-        </div>
-        <div data-reveal>
-          <dt><svg><use href="#i-drop"/></svg>Electrolytes<small>Hydration</small></dt>
-          <dd>Water alone doesn't fix a night out. Electrolytes are what your body actually lost, and a jelly delivers them without a pint of liquid you can't face.</dd>
-        </div>
-        <div data-reveal>
-          <dt><svg><use href="#i-lightning"/></svg>B1, B6, B12<small>Energy metabolism</small></dt>
-          <dd>The three that empty out fastest. Topping them back up is the least glamorous and most useful thing in the formula.</dd>
-        </div>
-      </dl>
-    </div>
+  <section class="sci" id="science">
+    <div class="sci-cut" aria-hidden="true"><i class="sci-art" data-sci-art></i></div>
+    <div class="sci-in" data-science aria-live="polite"></div>
   </section>
 
   <!-- ============ REVIEWS ============ -->
-  <section class="light" id="reviews">
+  <section class="sec" id="reviews">
     <div class="wrap">
-      <header class="head" data-reveal>
-        <h2>Reviewed<em>by the tired.</em></h2>
-      </header>
+      <header class="head"><h2 data-reveal>Reviewed by the tired.</h2></header>
       <div class="quotes">
-        <blockquote data-theme="mango" data-reveal>
-          <img data-img="mango" alt="" loading="lazy">
+        <blockquote data-f="mango" data-reveal>
+          <i class="art a-mango-night" aria-hidden="true"></i>
           <p>“Took one at the bar and one on the bus. I made my 9am. That is the entire review.”</p>
-          <footer>Marcus, Berlin<small>Mango</small></footer>
+          <footer>Marcus, Berlin<small>Night, Mango</small></footer>
         </blockquote>
-        <blockquote data-theme="citrus" data-reveal>
-          <img data-img="citrus" alt="" loading="lazy">
-          <p>“I have a drawer of sachets I never open. This one I actually take, because it takes four seconds and tastes like a sweet.”</p>
-          <footer>Priya, London<small>Citrus</small></footer>
+        <blockquote data-f="citrus" data-reveal>
+          <i class="art a-citrus-night" aria-hidden="true"></i>
+          <p>“This one I actually take, because it takes four seconds and tastes like a sweet.”</p>
+          <footer>Priya, London<small>Night, Citrus</small></footer>
         </blockquote>
-        <blockquote data-theme="watermelon" data-reveal>
-          <img data-img="watermelon" alt="" loading="lazy">
+        <blockquote data-f="watermelon" data-reveal>
+          <i class="art a-watermelon-night" aria-hidden="true"></i>
           <p>“Bought a box for a hen weekend and came home with none. Watermelon went first.”</p>
-          <footer>Ana, Lisbon<small>Watermelon</small></footer>
+          <footer>Ana, Lisbon<small>Night, Watermelon</small></footer>
         </blockquote>
       </div>
     </div>
@@ -230,19 +165,16 @@
 <footer class="foot">
   <div class="wrap">
     <div class="foot-top">
-      <div class="head">
-        <h2>Go out<em>like you mean it.</em></h2>
-        <div class="foot-cta">
-          <a class="pill solid" href="#shop">Shop the sticks</a>
-          <a class="pill ghost" href="#science">What's in it</a>
-        </div>
+      <div>
+        <h2 data-reveal>Keep one on you.</h2>
+        <a class="btn" href="#shop"><span>Shop the sticks</span></a>
       </div>
       <nav aria-label="Product">
         <h3>Product</h3>
-        <a href="#shop">Shop all</a>
+        <a href="#top" data-set-line="night">Sahsih Night</a>
+        <a href="#top" data-set-line="run">Sahsih Run</a>
+        <a href="#top" data-set-line="hydrate">Sahsih Hydrate</a>
         <a href="#full-set">The Full Set</a>
-        <a href="#science">Science</a>
-        <a href="#when">When to take it</a>
       </nav>
       <div>
         <h3>Contact</h3>
@@ -250,7 +182,7 @@
         <a href="mailto:hello@sahsih.com?subject=Wholesale%20enquiry">Wholesale enquiries</a>
       </div>
     </div>
-    <div class="liquid" role="img" aria-label="Sahsih" data-liquid></div>
+    <div class="mark" role="img" aria-label="Sahsih" data-mark></div>
     <div class="legal">
       <p>Dietary supplement. Not intended to diagnose, treat, cure or prevent any disease. Not a licence to drink more than you would otherwise.</p>
       <p>© 2026 Sahsih</p>
@@ -258,46 +190,39 @@
   </div>
 </footer>
 
-<!-- Mobile add bar -->
+<!-- Phone add bar -->
 <div class="addbar" data-addbar>
-  <div><strong data-bar-name>Berry</strong><small data-bar-detail>Box of 10</small></div>
-  <button class="pill solid" type="button" data-bar-add>Add <span data-total>$24.00</span></button>
+  <div><strong data-bar-name>Night, Berry</strong><small data-bar-detail>Box of 10</small></div>
+  <button class="btn" type="button" data-bar-add><span>Add</span><span data-total>$24.00</span></button>
 </div>
 
 <div class="toast" role="status" aria-live="polite" data-toast></div>
 
 <!-- Menu -->
 <dialog class="menu" data-menu aria-label="Menu">
-  <button class="round" type="button" data-close aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
+  <button class="ico" type="button" data-close aria-label="Close menu"><svg><use href="#i-x"/></svg></button>
   <nav aria-label="Mobile">
-    <a href="#top">Home</a><a href="#shop">Shop</a><a href="#science">Science</a><a href="#when">When to take it</a><a href="#full-set">The Full Set</a>
+    <a href="#shop">Shop</a><a href="#lines">Three lines</a><a href="#when">When to take it</a><a href="#science">Science</a><a href="#full-set">The Full Set</a>
   </nav>
 </dialog>
 
 <!-- Cart -->
 <dialog class="cart" data-cart aria-labelledby="cart-title">
   <div class="cart-in">
-    <header><h2 id="cart-title">Your cart</h2><button class="round" type="button" data-close aria-label="Close cart"><svg><use href="#i-x"/></svg></button></header>
+    <header><h2 id="cart-title">Your cart</h2><button class="ico" type="button" data-close aria-label="Close cart"><svg><use href="#i-x"/></svg></button></header>
     <ul data-cart-list></ul>
     <div class="cart-empty" data-cart-empty>
       <p>Nothing in here yet.</p>
-      <button class="pill solid" type="button" data-close>Pick a flavour</button>
+      <button class="btn" type="button" data-close><span>Pick a flavour</span></button>
     </div>
     <div class="cart-foot" data-cart-foot>
       <p><span>Subtotal</span><strong data-subtotal>$0.00</strong></p>
-      <a class="add" data-checkout href="#"><span data-checkout-label>Order by email</span><svg><use href="#i-arrow-right"/></svg></a>
+      <a class="btn add" data-checkout href="#"><span data-checkout-label>Order by email</span><svg><use href="#i-arrow-right"/></svg></a>
     </div>
   </div>
 </dialog>
 
-<!-- Lightbox -->
-<dialog class="lightbox" data-lightbox aria-label="Photo">
-  <button class="round" type="button" data-close aria-label="Close photo"><svg><use href="#i-x"/></svg></button>
-  <img alt="" data-lightbox-img>
-</dialog>
-
 <script>
-const IMG = {{images}};
 {{js}}
 </script>
 </body>
