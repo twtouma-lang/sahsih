@@ -59,7 +59,6 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const money = (n) => CONFIG.currency + n.toFixed(2);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const phone = matchMedia('(max-width: 860px)');
 const icon = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const flavourOf = (id) => FLAVOURS.find((f) => f.id === id);
 const lineOf = (id) => LINES.find((l) => l.id === id);
@@ -137,19 +136,19 @@ const word = $('[data-word]');
 function letters(ids) {
   let x = 0; const out = [];
   ids.forEach((id) => { WORDS[id].d.forEach((d) => out.push(`<g transform="translate(${x} 0)"><path d="${d}"/></g>`)); x += WORDS[id].w - 30; });
-  return `<svg viewBox="0 0 ${x + 30} 695" aria-hidden="true">${out.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${x + 30} 695" preserveAspectRatio="xMinYMax meet" style="aspect-ratio:${x + 30}/695" aria-hidden="true">${out.join('')}</svg>`;
 }
 function setWord() {
-  const made = `${line} ${phone.matches}`; if (word.dataset.made === made) return;
-  word.dataset.made = made; word.setAttribute('aria-label', `Sahsih ${lineOf(line).name}`);
-  word.innerHTML = letters(phone.matches ? [line] : ['sahsih', line]);
+  if (word.dataset.made === line) return;
+  word.dataset.made = line; word.setAttribute('aria-label', `Sahsih ${lineOf(line).name}`);
+  word.innerHTML = letters(['sahsih', line]);
 }
 const hero = $('#hero');
 
 /* ---- a change is one sweep ----
    The browser holds a picture of the old page while the new one is put together behind it, then a single leaning
    edge wipes across. Colours, words, box and stick all change exactly where the edge is, so nothing can fall out of step. */
-let sweeping = null, again = null;
+let sweeping = null, again = null, missed = null;
 function sweep(paint, dir) {
   if (sweeping) { again = [paint, dir]; sweeping.hurry(); return; }     // quick clicks: finish this one fast, then go to the last choice
   if (calm.matches || document.hidden) { paint(); return; }
@@ -158,7 +157,9 @@ function sweep(paint, dir) {
   const done = () => {
     if (sweeping !== me) return;
     me.run?.cancel(); sweeping = null;
-    if (again) { const next = again; again = null; sweep(...next); } else printAhead();
+    const next = again, at = missed; again = missed = null;
+    if (at) document.elementFromPoint(...at)?.closest('button,a,label,input')?.click();
+    if (next) sweep(...next); else if (!sweeping) printAhead();
   };
   press.ready(line, flavour).then(() => {
     const change = document.startViewTransition(paint);
@@ -171,6 +172,8 @@ function sweep(paint, dir) {
     change.finished.then(done, done);
   });
 }
+// while the edge moves, the browser gives every click to the page as a whole: finish fast, then pass the click on
+document.addEventListener('click', (e) => { if (sweeping && e.target === root) { missed = [e.clientX, e.clientY]; sweeping.hurry(); } });
 // scrolling must never have to wait for a sweep
 let scrolled = -1e4; ['wheel', 'touchmove'].forEach((t) => addEventListener(t, () => { scrolled = performance.now(); sweeping?.hurry(); }, { passive: true }));
 
@@ -640,7 +643,6 @@ renderCart();
 cycle.start();
 setTimeout(printAhead, 2200);
 press.ready(line, flavour).then(async () => { paintPack(); for (const l of [line, ...LINES.map((x) => x.id)]) for (const f of FLAVOURS) await press.ready(l, f.id); });   // have every print at hand before it is needed
-phone.addEventListener('change', setWord);
 if (!calm.matches) {
   $$('svg path', word).forEach((p, i) => p.animate([{ transform: along(-730) }, { transform: 'none' }], { duration: 700, delay: 120 + i * 45, easing: OUT, fill: 'backwards' }));
   turners.forEach((t) => t.animate([{ transform: `translateY(110vh) rotateX(-3deg) rotateY(${REST - 200}deg)` }, { transform: `translateY(0) ${angle()}` }], { duration: 1000, delay: 260, easing: OUT, fill: 'backwards' }));
