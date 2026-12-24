@@ -70,27 +70,29 @@ async function add(items, said, button) {
   try { await inTurn(() => ask(data.routes.add, { items })); await refresh(); toast(said); return true; } catch (e) { return wentWrong(e); } finally { button?.removeAttribute('aria-busy'); }
 }
 async function setQuantity(key, quantity, focus) {
-  $$('[data-cart-list] .item').find((li) => li.dataset.key === key)?.setAttribute('aria-busy', 'true');
+  $$('[data-cart-list] .item,[data-co-list] .item').find((li) => li.dataset.key === key)?.setAttribute('aria-busy', 'true');
   try { await inTurn(async () => { cart = await ask(data.routes.change, { id: key, quantity }); renderCart(); }); } catch (e) { wentWrong(e); }
-  ($$('[data-line-qty]').find((b) => b.dataset.id === key && b.dataset.lineQty === focus) || $('[data-cart] [data-close]'))?.focus();
+  ($$('[data-line-qty]').find((b) => b.dataset.id === key && b.dataset.lineQty === focus) || $('[data-co-list] button') || $('[data-cart] [data-close]'))?.focus();
 }
+const cartRows = () => cart.items.map((i) => {
+  const [l, slot] = known.get(i.variant_id) || [], set = slot === 'set', name = safe(l ? label(l, slot) : i.product_title);
+  const pic = l ? PACKS[set ? 'trio' : 'box'](l, slot) : i.image ? `<img src="${safe(i.image.replace(/(\?|$)/, (m) => (m ? '?width=160&' : '?width=160')))}" alt="" width="70" loading="lazy">` : '';
+  const notes = [l ? text(set ? 'set_detail' : 'box_detail') : i.product_has_only_default_variant ? '' : i.variant_title,
+    ...Object.entries(i.properties || {}).filter(([k, v]) => v && !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`), i.selling_plan_allocation?.selling_plan.name,
+    ...(i.line_level_discount_allocations || []).map((d) => `${d.discount_application.title} (-${money(d.amount)})`)].filter(Boolean);
+  const key = safe(i.key), step = (by, sign, say) => `<button type="button" data-line-qty="${by}" data-id="${key}" data-to="${i.quantity + by}" aria-label="${text(say, { item: name })}">${icon(sign)}</button>`;
+  return `<li class="item" data-key="${key}"><div class="item-pic">${pic}</div>
+    <div><strong>${name}</strong>${notes.map((n) => `<small>${safe(n)}</small>`).join('')}
+      <div class="stepper">${step(-1, 'minus', 'fewer')}<output>${i.quantity}</output>${step(1, 'plus', 'more')}</div></div>
+    <div class="sum">${i.original_line_price > i.final_line_price ? `<s>${money(i.original_line_price)}</s>` : ''}${money(i.final_line_price)}<button type="button" data-remove="${key}" aria-label="${text('remove', { item: name })}">${icon('trash')}</button></div></li>`;
+}).join('');
 function renderCart() {
   $$('[data-cart-count]').forEach((el) => {
     if (el.textContent !== String(cart.item_count)) { el.textContent = cart.item_count; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
   });
+  renderCheckout();
   const list = $('[data-cart-list]'); if (!list) return;
-  list.innerHTML = cart.items.map((i) => {
-    const [l, slot] = known.get(i.variant_id) || [], set = slot === 'set', name = safe(l ? label(l, slot) : i.product_title);
-    const pic = l ? PACKS[set ? 'trio' : 'box'](l, slot) : i.image ? `<img src="${safe(i.image.replace(/(\?|$)/, (m) => (m ? '?width=160&' : '?width=160')))}" alt="" width="70" loading="lazy">` : '';
-    const notes = [l ? text(set ? 'set_detail' : 'box_detail') : i.product_has_only_default_variant ? '' : i.variant_title,
-      ...Object.entries(i.properties || {}).filter(([k, v]) => v && !k.startsWith('_')).map(([k, v]) => `${k}: ${v}`), i.selling_plan_allocation?.selling_plan.name,
-      ...(i.line_level_discount_allocations || []).map((d) => `${d.discount_application.title} (-${money(d.amount)})`)].filter(Boolean);
-    const key = safe(i.key), step = (by, sign, say) => `<button type="button" data-line-qty="${by}" data-id="${key}" data-to="${i.quantity + by}" aria-label="${text(say, { item: name })}">${icon(sign)}</button>`;
-    return `<li class="item" data-key="${key}"><div class="item-pic">${pic}</div>
-      <div><strong>${name}</strong>${notes.map((n) => `<small>${safe(n)}</small>`).join('')}
-        <div class="stepper">${step(-1, 'minus', 'fewer')}<output>${i.quantity}</output>${step(1, 'plus', 'more')}</div></div>
-      <div class="sum">${i.original_line_price > i.final_line_price ? `<s>${money(i.original_line_price)}</s>` : ''}${money(i.final_line_price)}<button type="button" data-remove="${key}" aria-label="${text('remove', { item: name })}">${icon('trash')}</button></div></li>`;
-  }).join('');
+  list.innerHTML = cartRows();
   const empty = !cart.items.length;
   list.hidden = empty; $('[data-cart-foot]').hidden = empty; $('[data-cart-empty]').hidden = !empty;
   $('[data-cart-offers]').innerHTML = (cart.cart_level_discount_applications || []).map((d) => `<li><span>${safe(d.title)}</span><span>-${money(d.total_allocated_amount)}</span></li>`).join('');
@@ -100,6 +102,73 @@ function openCart() {
   const el = $('[data-cart]'); if (!el) return false;
   if (cart) renderCart(); else { ['list', 'foot', 'empty'].forEach((n) => { $(`[data-cart-${n}]`).hidden = true; }); refresh().catch(wentWrong); }
   el.showModal(); return true;
+}
+
+/* ---- checkout: the cart page takes cash on delivery orders and hands them to the order service (order-api/) ---- */
+const co = $('[data-co]'), coForm = $('[data-co-form]'), coText = co && JSON.parse($('[data-co-text]').textContent);
+const coSay = (key, fill = {}) => Object.entries(fill).reduce((s, [k, v]) => s.replace(`[${k}]`, () => v), coText[key]);
+const DRAFT = 'sahsih-checkout', NEEDED = ['email', 'phone', 'first', 'last', 'address1', 'city'], KEPT = [...NEEDED, 'address2', 'region', 'note'];
+let totals = null, placed = false, sending = false;
+function renderCheckout() {
+  if (!co || placed) return;
+  if (!cart.items.length || cart.total_discount) { location.reload(); return; }      // the empty cart, and carts Shopify has to work out, are drawn by the server
+  const { fee, freeFrom, tax } = co.dataset, subtotal = cart.total_price, free = +freeFrom;
+  totals = { subtotal, shipping: free && subtotal >= free ? 0 : +fee, tax: Math.round(subtotal * tax / 100) };
+  totals.total = totals.subtotal + totals.shipping + totals.tax;
+  $('[data-co-list]').innerHTML = cartRows(); $('[data-co-list]').removeAttribute('aria-busy');
+  const left = $('[data-co-free]'); left.hidden = !free; if (free) left.textContent = totals.shipping ? coSay('free_left', { amount: money(free - subtotal) }) : coSay('free_reached');
+  renderSums(); coAlert('');
+}
+function renderSums() {
+  $('[data-co-subtotal]').textContent = money(totals.subtotal); $('[data-co-shipping]').textContent = totals.shipping ? money(totals.shipping) : coSay('free');
+  $('[data-co-tax-row]').hidden = !totals.tax; $('[data-co-tax]').textContent = money(totals.tax); $('[data-co-total]').textContent = money(totals.total);
+}
+function coAlert(said, other) { const el = $('[data-co-alert]'); el.textContent = said; el.hidden = !said; $('[data-co-other]').hidden = !other; }
+const phoneOk = (v) => /^\d{7,8}$/.test(v.replace(/\D/g, '').replace(/^00/, '').replace(/^961/, '').replace(/^0/, ''));
+function coCheck(el) {
+  const v = el.value.trim(), bad = !v ? 'missing' : (el.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) || (el.name === 'phone' && !phoneOk(v)) ? 'bad' : '';
+  el.setAttribute('aria-invalid', String(!!bad)); $(`#co-${el.name}-err`).textContent = bad && coSay(`${el.name}_${bad}`); return !bad;
+}
+function coBusy(on) {
+  sending = on; $('[data-co-label]').textContent = coSay(on ? 'sending' : 'place'); $('[type="submit"]', coForm).setAttribute('aria-busy', String(on));
+  $('[data-co-list]').inert = on;
+}
+async function placeOrder() {
+  const f = coForm.elements, wrong = NEEDED.map((n) => f[n]).filter((el) => !coCheck(el));
+  if (wrong.length) { coAlert(coSay('details')); wrong[0].focus(); return; }
+  if (sending) return;
+  if (!totals) { coAlert(coSay('failed'), true); refresh().catch(() => {}); return; }      // the cart has not loaded
+  coBusy(true); coAlert('');
+  let r, answer;
+  try {
+    await queue;                                       // a quantity that is still on its way
+    if (!cart.items.length) return;
+    r = await fetch(co.dataset.api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      ...Object.fromEntries(KEPT.map((n) => [n, f[n].value])), news: f.news.checked, company: f.company.value, expected: totals.total,
+      lines: cart.items.map((i) => ({ variant_id: i.variant_id, quantity: i.quantity })) }) });
+    answer = await r.json();
+  } catch { coAlert(coSay('offline'), true); return; } finally { coBusy(false); }
+  if (!r.ok || !answer.ok) {
+    if (answer.totals) { totals = answer.totals; renderSums(); }
+    (answer.fields || []).forEach((n) => { if (NEEDED.includes(n)) { f[n].setAttribute('aria-invalid', 'true'); $(`#co-${n}-err`).textContent = coSay(`${n}_missing`); } });
+    coAlert(answer.error || coSay('failed'), r.status >= 500); return;
+  }
+  placed = true;
+  try { sessionStorage.removeItem(DRAFT); } catch {}
+  $('[data-co-done-text]').textContent = coSay('done', { order: answer.name || '', phone: answer.phone || f.phone.value, amount: money(answer.total ?? totals.total) });
+  if (answer.statusUrl) { const a = $('[data-co-status]'); a.href = answer.statusUrl; a.hidden = false; }
+  coForm.hidden = $('[data-co-top]').hidden = true; const done = $('[data-co-done]'); done.hidden = false; scrollTo(0, 0); done.focus({ preventScroll: true });
+  inTurn(async () => { cart = await ask('/cart/clear', {}); renderCart(); }).catch(() => {});
+}
+if (co) {
+  coForm.noValidate = true;
+  try { const d = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; KEPT.forEach((n) => { if (d[n]) coForm.elements[n].value = d[n]; }); } catch {}
+  coForm.addEventListener('input', ({ target: t }) => {
+    if (t.getAttribute('aria-invalid') === 'true') coCheck(t);
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(Object.fromEntries(KEPT.map((n) => [n, coForm.elements[n].value])))); } catch {}
+  });
+  coForm.addEventListener('focusout', ({ target: t }) => { if (NEEDED.includes(t.name) && t.value) coCheck(t); });
+  coForm.addEventListener('submit', (e) => { e.preventDefault(); placeOrder(); });
 }
 
 let toastTimer;

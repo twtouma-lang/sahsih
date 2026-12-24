@@ -1,0 +1,8 @@
+{
+  "name": "sahsih-order-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Places Sahsih cash-on-delivery orders in Shopify for the theme's checkout page.",
+  "scripts": { "test": "node --test" }
+}

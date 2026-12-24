@@ -119,6 +119,39 @@
     ]
   },
   {
+    "name": "Checkout",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "The cash on delivery checkout on the cart page. Leave the order service empty to use Shopify's checkout. Delivery and tax must be the same here and in the order service."
+      },
+      {
+        "type": "text",
+        "id": "order_api",
+        "label": "Order service address",
+        "info": "For example https://sahsih-orders.netlify.app/order"
+      },
+      {
+        "type": "number",
+        "id": "delivery_fee",
+        "label": "Delivery fee in dollars",
+        "default": 4
+      },
+      {
+        "type": "number",
+        "id": "free_from",
+        "label": "Free delivery from, in dollars",
+        "info": "Leave empty if delivery is never free."
+      },
+      {
+        "type": "number",
+        "id": "tax_percent",
+        "label": "Tax in percent, on products only",
+        "default": 10
+      }
+    ]
+  },
+  {
     "name": "Browser icon",
     "settings": [
       {

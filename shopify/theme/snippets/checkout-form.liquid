@@ -1,0 +1,103 @@
+{%- comment -%}
+  The Sahsih checkout: details, delivery and cash on delivery on one page. theme.js sends it to the order service
+  (order-api/). Without JavaScript the button goes to Shopify's checkout, since the form itself points there.
+{%- endcomment -%}
+<div data-co data-api="{{ settings.order_api | strip | escape }}" data-fee="{{ settings.delivery_fee | default: 0 | times: 100 | round }}" data-free-from="{{ settings.free_from | default: 0 | times: 100 | round }}" data-tax="{{ settings.tax_percent | default: 0 }}">
+  <div class="co-top" data-co-top>
+    <h1>{{ 'checkout.title' | t }}</h1>
+    <p class="co-cash"><span>{{ 'checkout.cash' | t }}</span></p>
+  </div>
+
+  <div class="co-done" data-co-done tabindex="-1" hidden>
+    <h1>{{ 'checkout.done_title' | t }}</h1>
+    <p class="lead" data-co-done-text></p>
+    <div class="co-links">
+      <a class="btn" href="{{ routes.root_url }}"><span>{{ 'checkout.back' | t }}</span></a>
+      <a class="btn quiet" data-co-status target="_blank" rel="noopener" hidden><span>{{ 'checkout.view_order' | t }}</span></a>
+    </div>
+  </div>
+
+  <form class="co" action="{{ routes.cart_url }}" method="post" data-co-form>
+    <div class="co-fields">
+      <fieldset>
+        <legend>{{ 'checkout.contact' | t }}</legend>
+        <div class="co-grid">
+          <div class="field co-wide">
+            <label for="co-email">{{ 'checkout.email' | t }}</label>
+            <input id="co-email" name="email" type="email" autocomplete="email" spellcheck="false" maxlength="200" placeholder="{{ 'checkout.email_hint' | t | escape }}" required aria-describedby="co-email-err">
+            <span class="co-err" id="co-email-err" aria-live="polite"></span>
+          </div>
+          <div class="field co-wide">
+            <label for="co-phone">{{ 'checkout.phone' | t }}</label>
+            <input id="co-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="{{ 'checkout.phone_hint' | t | escape }}" required aria-describedby="co-phone-err">
+            <span class="co-err" id="co-phone-err" aria-live="polite"></span>
+          </div>
+          <label class="co-check"><input type="checkbox" name="news"><i>{% render 'icon', name: 'check' %}</i><span>{{ 'checkout.news' | t }}</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{{ 'checkout.delivery' | t }}</legend>
+        <p class="co-where">{{ 'checkout.where' | t }}</p>
+        <div class="co-grid">
+          <div class="field">
+            <label for="co-first">{{ 'checkout.first' | t }}</label>
+            <input id="co-first" name="first" autocomplete="given-name" maxlength="60" required aria-describedby="co-first-err">
+            <span class="co-err" id="co-first-err" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="co-last">{{ 'checkout.last' | t }}</label>
+            <input id="co-last" name="last" autocomplete="family-name" maxlength="60" required aria-describedby="co-last-err">
+            <span class="co-err" id="co-last-err" aria-live="polite"></span>
+          </div>
+          <div class="field co-wide">
+            <label for="co-address1">{{ 'checkout.address1' | t }}</label>
+            <input id="co-address1" name="address1" autocomplete="address-line1" maxlength="160" placeholder="{{ 'checkout.address1_hint' | t | escape }}" required aria-describedby="co-address1-err">
+            <span class="co-err" id="co-address1-err" aria-live="polite"></span>
+          </div>
+          <div class="field co-wide">
+            <label for="co-address2">{{ 'checkout.address2' | t }} <small>{{ 'checkout.optional' | t }}</small></label>
+            <input id="co-address2" name="address2" autocomplete="address-line2" maxlength="160">
+          </div>
+          <div class="field">
+            <label for="co-city">{{ 'checkout.city' | t }}</label>
+            <input id="co-city" name="city" autocomplete="address-level2" maxlength="80" placeholder="{{ 'checkout.city_hint' | t | escape }}" required aria-describedby="co-city-err">
+            <span class="co-err" id="co-city-err" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="co-region">{{ 'checkout.region' | t }} <small>{{ 'checkout.optional' | t }}</small></label>
+            <input id="co-region" name="region" autocomplete="address-level3" maxlength="80" placeholder="{{ 'checkout.region_hint' | t | escape }}">
+          </div>
+          <div class="field co-wide">
+            <label for="co-note">{{ 'checkout.note' | t }} <small>{{ 'checkout.optional' | t }}</small></label>
+            <input id="co-note" name="note" maxlength="500" placeholder="{{ 'checkout.note_hint' | t | escape }}">
+          </div>
+          <div class="sr" aria-hidden="true"><label for="co-company">Company</label><input id="co-company" name="company" tabindex="-1" autocomplete="off"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{{ 'checkout.payment' | t }}</legend>
+        <div class="co-pay"><strong>{{ 'checkout.cash_title' | t }}</strong><p>{{ 'checkout.cash_text' | t }}</p></div>
+      </fieldset>
+    </div>
+
+    <aside class="co-sum" aria-label="{{ 'checkout.summary' | t | escape }}">
+      <h2>{{ 'cart.title' | t }}</h2>
+      <ul data-co-list aria-busy="true"></ul>
+      <p class="co-free" data-co-free hidden></p>
+      <dl>
+        <div><dt>{{ 'cart.subtotal' | t }}</dt><dd data-co-subtotal>{{ cart.total_price | money }}</dd></div>
+        <div><dt>{{ 'checkout.delivery' | t }}</dt><dd data-co-shipping></dd></div>
+        <div data-co-tax-row hidden><dt>{{ 'checkout.tax' | t }}</dt><dd data-co-tax></dd></div>
+        <div class="co-total"><dt>{{ 'checkout.total' | t }}</dt><dd data-co-total></dd></div>
+      </dl>
+      <button class="btn add" type="submit" name="checkout"><span data-co-label>{{ 'checkout.place' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
+      <p class="co-alert" data-co-alert role="alert" hidden></p>
+      <p class="co-other" data-co-other hidden><a href="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}">{{ 'checkout.other' | t }}</a></p>
+      {%- if shop.terms_of_service != blank %}<p class="co-terms">{{ 'checkout.terms_html' | t: link: shop.terms_of_service.url }}</p>{% endif -%}
+    </aside>
+  </form>
+</div>
+<script type="application/json" data-co-text>
+{%- assign keys = 'place,sending,free,free_left,free_reached,details,offline,failed,done,email_missing,email_bad,phone_missing,phone_bad,first_missing,last_missing,address1_missing,city_missing' | split: ',' -%}
+{ {% for k in keys %}{%- assign key = 'checkout.js.' | append: k -%}{{ k | json }}: {{ key | t: amount: '[amount]', order: '[order]', phone: '[phone]' | json }}{% unless forloop.last %}, {% endunless %}{% endfor %} }
+</script>

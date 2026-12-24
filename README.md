@@ -62,6 +62,29 @@ layout of the print both there and in `box`.
 Copy, links, menu, colours on opening and the speed of the colour change are settings in the
 theme editor. The reviews section is hidden until real reviews are filled in.
 
+## Cash on delivery checkout (Shopify)
+
+With an order service set, the cart page is the whole checkout: details, delivery and
+cash on delivery on one page. It posts to the function in `order-api/`, which checks prices
+and stock and creates the order in Shopify, payment pending. Without one, or when the cart has
+a discount, the store uses Shopify's own checkout.
+
+1. **Shopify app.** In the Dev Dashboard, create an app with the scopes `write_orders`,
+   `read_products` and `write_customers`, and install it on the Sahsih store.
+2. **Netlify.** Create a project called `sahsih-orders` from this repository, base directory
+   `order-api`. Add `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` as environment
+   variables, then deploy. Never put the secret in this repository, it is public.
+3. **Theme.** Upload `sahsih-shopify-theme.zip`, open Customize > Theme settings > Checkout and
+   paste `https://sahsih-orders.netlify.app/order`. Preview, place a test order, cancel it in
+   Shopify, then publish.
+
+Delivery ($4), free delivery (off) and tax (10% on products) are set in two places that must
+match: Theme settings > Checkout, and `DELIVERY_FEE`, `FREE_FROM` and `TAX_PERCENT` in Netlify. If
+they differ, the shopper is shown the service's total and has to accept it before ordering.
+To switch back to Shopify's checkout, empty the order service address.
+
+`npm test` in `order-api/` checks the service without placing an order.
+
 ## Before launch
 
 - **Checkout.** There is no payment step yet. The cart opens an email to

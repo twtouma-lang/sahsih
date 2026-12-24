@@ -1,0 +1,4 @@
+# The Sahsih order service: one function, no website. Its own Netlify project, base directory order-api.
+[build]
+  publish = "public"
+  functions = "netlify/functions"
