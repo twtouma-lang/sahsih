@@ -104,33 +104,46 @@ function openCart() {
   el.showModal(); return true;
 }
 
-/* ---- checkout: the cart page takes cash on delivery orders and hands them to the order service (order-api/) ---- */
+/* ---- checkout: the cart page takes the details. With an order service (order-api/) it places the order there, without one it opens Shopify's checkout filled in ---- */
 const co = $('[data-co]'), coForm = $('[data-co-form]'), coText = co && JSON.parse($('[data-co-text]').textContent);
 const coSay = (key, fill = {}) => Object.entries(fill).reduce((s, [k, v]) => s.replace(`[${k}]`, () => v), coText[key]);
 const DRAFT = 'sahsih-checkout', NEEDED = ['email', 'phone', 'first', 'last', 'address1', 'city'], KEPT = [...NEEDED, 'address2', 'region', 'note'];
-let totals = null, placed = false, sending = false;
+let totals = null, placed = false, sending = false, asked = 0;
+const handsOver = !!co && !co.dataset.api;
 function renderCheckout() {
   if (!co || placed) return;
-  if (!cart.items.length || cart.total_discount) { location.reload(); return; }      // the empty cart, and carts Shopify has to work out, are drawn by the server
-  const { fee, freeFrom, tax } = co.dataset, subtotal = cart.total_price, free = +freeFrom;
-  totals = { subtotal, shipping: free && subtotal >= free ? 0 : +fee, tax: Math.round(subtotal * tax / 100) };
+  if (!cart.items.length || (cart.total_discount && !handsOver)) { location.reload(); return; }      // the empty cart, and carts Shopify has to work out, are drawn by the server
+  const { fee, freeFrom, tax } = co.dataset, subtotal = cart.total_price, free = handsOver ? 0 : +freeFrom;
+  totals = { subtotal, shipping: handsOver ? null : free && subtotal >= free ? 0 : +fee, tax: Math.round(subtotal * tax / 100) };
   totals.total = totals.subtotal + totals.shipping + totals.tax;
   $('[data-co-list]').innerHTML = cartRows(); $('[data-co-list]').removeAttribute('aria-busy');
   const left = $('[data-co-free]'); left.hidden = !free; if (free) left.textContent = totals.shipping ? coSay('free_left', { amount: money(free - subtotal) }) : coSay('free_reached');
-  renderSums(); coAlert('');
+  renderSums(); coAlert(''); if (handsOver) askDelivery();
+}
+/* what Shopify will charge for delivery */
+async function askDelivery() {
+  const turn = ++asked, mine = totals; let price = null;
+  try {
+    const r = await fetch(`${data.routes.cart}/shipping_rates.json?${new URLSearchParams({ 'shipping_address[country]': 'Lebanon', 'shipping_address[province]': '', 'shipping_address[zip]': '' })}`, { cache: 'no-store', headers: { Accept: 'application/json' } });
+    const { shipping_rates: rates } = await r.json(); if (r.ok && rates.length) price = Math.min(...rates.map((x) => Math.round(parseFloat(x.price) * 100)));
+  } catch { /* the next page says it */ }
+  if (turn !== asked) return;
+  if (price === null) { $('[data-co-shipping]').textContent = coSay('next_page'); return; }
+  mine.shipping = price; mine.total = mine.subtotal + price + mine.tax; renderSums();
 }
 function renderSums() {
-  $('[data-co-subtotal]').textContent = money(totals.subtotal); $('[data-co-shipping]').textContent = totals.shipping ? money(totals.shipping) : coSay('free');
+  $('[data-co-subtotal]').textContent = money(totals.subtotal); const known = totals.shipping !== null;
+  $('[data-co-shipping]').textContent = !known ? '' : totals.shipping ? money(totals.shipping) : coSay('free'); $('[data-co-total-row]').hidden = !known;
   $('[data-co-tax-row]').hidden = !totals.tax; $('[data-co-tax]').textContent = money(totals.tax); $('[data-co-total]').textContent = money(totals.total);
 }
 function coAlert(said, other) { const el = $('[data-co-alert]'); el.textContent = said; el.hidden = !said; $('[data-co-other]').hidden = !other; }
-const phoneOk = (v) => /^\d{7,8}$/.test(v.replace(/\D/g, '').replace(/^00/, '').replace(/^961/, '').replace(/^0/, ''));
+const phoneDigits = (v) => v.replace(/\D/g, '').replace(/^00/, '').replace(/^961/, '').replace(/^0/, ''), phoneOk = (v) => /^\d{7,8}$/.test(phoneDigits(v));
 function coCheck(el) {
   const v = el.value.trim(), bad = !v ? 'missing' : (el.name === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) || (el.name === 'phone' && !phoneOk(v)) ? 'bad' : '';
   el.setAttribute('aria-invalid', String(!!bad)); $(`#co-${el.name}-err`).textContent = bad && coSay(`${el.name}_${bad}`); return !bad;
 }
 function coBusy(on) {
-  sending = on; $('[data-co-label]').textContent = coSay(on ? 'sending' : 'place'); $('[type="submit"]', coForm).setAttribute('aria-busy', String(on));
+  sending = on; $('[data-co-label]').textContent = coSay(handsOver ? (on ? 'opening' : 'go_on') : on ? 'sending' : 'place'); $('[type="submit"]', coForm).setAttribute('aria-busy', String(on));
   $('[data-co-list]').inert = on;
 }
 async function placeOrder() {
@@ -139,6 +152,7 @@ async function placeOrder() {
   if (sending) return;
   if (!totals) { coAlert(coSay('failed'), true); refresh().catch(() => {}); return; }      // the cart has not loaded
   coBusy(true); coAlert('');
+  if (handsOver) { handOver(f); return; }
   let r, answer;
   try {
     await queue;                                       // a quantity that is still on its way
@@ -160,8 +174,20 @@ async function placeOrder() {
   coForm.hidden = $('[data-co-top]').hidden = true; const done = $('[data-co-done]'); done.hidden = false; scrollTo(0, 0); done.focus({ preventScroll: true });
   inTurn(async () => { cart = await ask('/cart/clear', {}); renderCart(); }).catch(() => {});
 }
+/* Shopify's checkout reads the details from the link. The area and the delivery notes travel as the order's note */
+async function handOver(f) {
+  try {
+    await queue; if (!cart.items.length) { coBusy(false); return; }
+    const of = (n) => f[n].value.trim();
+    await ask('/cart/update', { note: [of('region') && `Area: ${of('region')}`, of('note')].filter(Boolean).join('\n') });
+    const to = { first_name: of('first'), last_name: of('last'), address1: of('address1'), address2: of('address2'), city: of('city'), country: 'LB', phone: `+961${phoneDigits(of('phone'))}` };
+    const fill = new URLSearchParams({ 'checkout[email]': of('email') }); Object.entries(to).forEach(([k, v]) => { if (v) fill.set(`checkout[shipping_address][${k}]`, v); });
+    location.assign(`${$('[data-co-other] a').getAttribute('href')}?${fill}`);
+  } catch { coBusy(false); coAlert(coSay('failed'), true); }
+}
 if (co) {
   coForm.noValidate = true;
+  addEventListener('pageshow', (e) => { if (e.persisted && sending) coBusy(false); });      // back from Shopify's page
   try { const d = JSON.parse(sessionStorage.getItem(DRAFT)) || {}; KEPT.forEach((n) => { if (d[n]) coForm.elements[n].value = d[n]; }); } catch {}
   coForm.addEventListener('input', ({ target: t }) => {
     if (t.getAttribute('aria-invalid') === 'true') coCheck(t);
@@ -200,12 +226,16 @@ function start() {
   on(document, 'click', (e) => { if (sweeping && e.target === root) { missed = [e.clientX, e.clientY]; sweeping.hurry(); } });
   let scrolled = -1e4; ['wheel', 'touchmove'].forEach((t) => on(window, t, () => { scrolled = performance.now(); sweeping?.hurry(); }, { passive: true }));
 
+  /* on a product page the explanation can show another line than the product */
+  let reading = null;
+  const read = (id) => { reading = id; melt(() => holdPlace(renderLine)); };
+
   /* puts the whole page in step with the chosen line and flavour */
   function paintPage() {
     root.dataset.line = line; root.dataset.flavour = flavour;
     try { sessionStorage.setItem('sahsih-look', `${line}-${flavour}`); } catch { /* storage blocked: other pages open in the first colours */ }
     const bar = $('meta[name="theme-color"]'); if (bar) bar.content = getComputedStyle(document.body).backgroundColor;
-    $$('[data-tabs] input').forEach((i) => { i.checked = i.value === line; });
+    $$('[data-tabs] input').forEach((i) => { i.checked = i.value === (i.name === 'line-science' ? reading || line : line); });
     $$('[data-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pick === flavour)));
     if (hero) {
       const say = (key, words) => { const el = $(`[data-swap="${key}"] > span`); if (el && el.textContent !== words) el.textContent = words; };
@@ -235,7 +265,7 @@ function start() {
       fill($('.set-fan', set), `fan ${line}`); said.textContent = said.dataset.setText.replace('[line]', l.name);
       $('[data-set-price]', set).textContent = money(priceOf(line, 'set')); button.disabled = gone; name.textContent = gone ? text('sold_out') : name.dataset.setButton;
     });
-    $$('[data-for-line]').forEach((el) => { el.hidden = el.dataset.forLine !== line; });
+    $$('[data-for-line]').forEach((el) => { el.hidden = el.dataset.forLine !== (reading || line); });
   }
 
   function show(next, dir, { byItself = false, top = false } = {}) {
@@ -371,7 +401,7 @@ function start() {
     }
   }
   opened = true;
-  return { hero, show, step, goFlavour, goLine, addOrder, renderPanel, renderTotals, stop() { off.abort(); watchers.forEach((o) => o.disconnect()); cycle.stop(); demo.stop(); clearTimeout(settle); } };
+  return { hero, show, step, read, goFlavour, goLine, addOrder, renderPanel, renderTotals, stop() { off.abort(); watchers.forEach((o) => o.disconnect()); cycle.stop(); demo.stop(); clearTimeout(settle); } };
 }
 
 /* ---- clicks ---- */
@@ -396,7 +426,8 @@ document.addEventListener('click', (e) => {
   if ('close' in d || t.closest('.menu nav')) t.closest('dialog')?.close();
 });
 document.addEventListener('change', ({ target: t }) => {
-  if (t.matches('[data-tabs] input')) {
+  if (isProduct && t.name === 'line-science') app.read(t.value);
+  else if (t.matches('[data-tabs] input')) {
     const url = isProduct && !data.design && urlOf(t.value, order.size === 'set' ? 'set' : flavour);
     if (url) location.assign(url); else app.goLine(t.value);
   } else if (t.closest('[data-sort],[data-locale]')) t.form.submit();

@@ -1,8 +1,10 @@
 {%- comment -%}
-  The Sahsih checkout: details, delivery and cash on delivery on one page. theme.js sends it to the order service
-  (order-api/). Without JavaScript the button goes to Shopify's checkout, since the form itself points there.
+  The Sahsih checkout: details, delivery and cash on delivery on one page. theme.js opens Shopify's checkout with the
+  details filled in, or sends them to the order service (order-api/) if there is one. Without JavaScript the button
+  goes to Shopify's checkout, since the form itself points there.
 {%- endcomment -%}
-<div data-co data-api="{{ settings.order_api | strip | escape }}" data-fee="{{ settings.delivery_fee | default: 0 | times: 100 | round }}" data-free-from="{{ settings.free_from | default: 0 | times: 100 | round }}" data-tax="{{ settings.tax_percent | default: 0 }}">
+{%- assign service = settings.order_api | strip -%}
+<div data-co data-api="{{ service | escape }}" data-fee="{{ settings.delivery_fee | default: 0 | times: 100 | round }}" data-free-from="{{ settings.free_from | default: 0 | times: 100 | round }}" data-tax="{{ settings.tax_percent | default: 0 }}">
   <div class="co-top" data-co-top>
     <h1>{{ 'checkout.title' | t }}</h1>
     <p class="co-cash"><span>{{ 'checkout.cash' | t }}</span></p>
@@ -32,7 +34,7 @@
             <input id="co-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" placeholder="{{ 'checkout.phone_hint' | t | escape }}" required aria-describedby="co-phone-err">
             <span class="co-err" id="co-phone-err" aria-live="polite"></span>
           </div>
-          <label class="co-check"><input type="checkbox" name="news"><i>{% render 'icon', name: 'check' %}</i><span>{{ 'checkout.news' | t }}</span></label>
+          {%- if service != blank %}<label class="co-check"><input type="checkbox" name="news"><i>{% render 'icon', name: 'check' %}</i><span>{{ 'checkout.news' | t }}</span></label>{% endif -%}
         </div>
       </fieldset>
       <fieldset>
@@ -88,9 +90,10 @@
         <div><dt>{{ 'cart.subtotal' | t }}</dt><dd data-co-subtotal>{{ cart.total_price | money }}</dd></div>
         <div><dt>{{ 'checkout.delivery' | t }}</dt><dd data-co-shipping></dd></div>
         <div data-co-tax-row hidden><dt>{{ 'checkout.tax' | t }}</dt><dd data-co-tax></dd></div>
-        <div class="co-total"><dt>{{ 'checkout.total' | t }}</dt><dd data-co-total></dd></div>
+        <div class="co-total" data-co-total-row><dt>{{ 'checkout.total' | t }}</dt><dd data-co-total></dd></div>
       </dl>
-      <button class="btn add" type="submit" name="checkout"><span data-co-label>{{ 'checkout.place' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
+      <button class="btn add" type="submit" name="checkout"><span data-co-label>{% if service != blank %}{{ 'checkout.place' | t }}{% else %}{{ 'checkout.go_on' | t }}{% endif %}</span>{% render 'icon', name: 'arrow-right' %}</button>
+      {%- if service == blank %}<p class="co-next">{{ 'checkout.confirm_next' | t }}</p>{% endif %}
       <p class="co-alert" data-co-alert role="alert" hidden></p>
       <p class="co-other" data-co-other hidden><a href="{{ routes.root_url | append: '/checkout' | replace: '//', '/' }}">{{ 'checkout.other' | t }}</a></p>
       {%- if shop.terms_of_service != blank %}<p class="co-terms">{{ 'checkout.terms_html' | t: link: shop.terms_of_service.url }}</p>{% endif -%}
@@ -98,6 +101,6 @@
   </form>
 </div>
 <script type="application/json" data-co-text>
-{%- assign keys = 'place,sending,free,free_left,free_reached,details,offline,failed,done,email_missing,email_bad,phone_missing,phone_bad,first_missing,last_missing,address1_missing,city_missing' | split: ',' -%}
+{%- assign keys = 'place,sending,go_on,opening,next_page,free,free_left,free_reached,details,offline,failed,done,email_missing,email_bad,phone_missing,phone_bad,first_missing,last_missing,address1_missing,city_missing' | split: ',' -%}
 { {% for k in keys %}{%- assign key = 'checkout.js.' | append: k -%}{{ k | json }}: {{ key | t: amount: '[amount]', order: '[order]', phone: '[phone]' | json }}{% unless forloop.last %}, {% endunless %}{% endfor %} }
 </script>

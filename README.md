@@ -64,10 +64,17 @@ theme editor. The reviews section is hidden until real reviews are filled in.
 
 ## Cash on delivery checkout (Shopify)
 
-With an order service set, the cart page is the whole checkout: details, delivery and
-cash on delivery on one page. It posts to the function in `order-api/`, which checks prices
-and stock and creates the order in Shopify, payment pending. Without one, or when the cart has
-a discount, the store uses Shopify's own checkout.
+The cart page is the checkout: details, delivery, cash on delivery and the total on one page.
+It works as soon as the theme is uploaded. "Continue" opens Shopify's own last page with
+everything filled in, and the shopper confirms there. The delivery price comes from Shopify; the
+tax percent in Theme settings > Checkout must match the tax in Shopify. It is shown to shoppers in
+Lebanon. Untick "Use the Sahsih checkout page" there to go back to Shopify's cart and checkout.
+
+### Optional: placing the order without Shopify's last page
+
+With an order service set, the page posts to the function in `order-api/`, which checks prices
+and stock and creates the order in Shopify, payment pending. A cart with a discount still uses
+Shopify's own checkout.
 
 1. **Shopify app.** In the Dev Dashboard, create an app with the scopes `write_orders`,
    `read_products` and `write_customers`, and install it on the Sahsih store.
@@ -78,10 +85,10 @@ a discount, the store uses Shopify's own checkout.
    paste `https://sahsih-orders.netlify.app/order`. Preview, place a test order, cancel it in
    Shopify, then publish.
 
-Delivery ($4), free delivery (off) and tax (10% on products) are set in two places that must
+With the service, delivery ($4), free delivery (off) and tax (10% on products) are set in two places that must
 match: Theme settings > Checkout, and `DELIVERY_FEE`, `FREE_FROM` and `TAX_PERCENT` in Netlify. If
 they differ, the shopper is shown the service's total and has to accept it before ordering.
-To switch back to Shopify's checkout, empty the order service address.
+To go back to confirming on Shopify's last page, empty the order service address.
 
 `npm test` in `order-api/` checks the service without placing an order.
 

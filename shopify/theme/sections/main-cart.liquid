@@ -1,11 +1,15 @@
 {%- comment -%}
-  With an order service in Theme settings > Checkout this page is the whole checkout, cash on delivery.
-  Without one, or when Shopify has to work out a discount or another currency, it is the normal cart.
+  The checkout page, cash on delivery in Lebanon. Without an order service in Theme settings > Checkout it opens
+  Shopify's checkout with everything filled in; with one it places the order itself, unless there is a discount.
+  Switched off, in another country or in another currency, this is the normal cart.
 {%- endcomment -%}
 {%- liquid
   assign own = false
-  if settings.order_api != blank and cart.total_discount == 0 and cart.currency.iso_code == shop.currency
+  if settings.own_checkout and cart.currency.iso_code == shop.currency and localization.country.iso_code == 'LB'
     assign own = true
+    if settings.order_api != blank and cart.total_discount > 0
+      assign own = false
+    endif
   endif
 -%}
 <section class="page">

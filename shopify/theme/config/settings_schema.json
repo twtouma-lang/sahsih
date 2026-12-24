@@ -123,25 +123,32 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "The cash on delivery checkout on the cart page. Leave the order service empty to use Shopify's checkout. Delivery and tax must be the same here and in the order service."
+        "content": "The cash on delivery checkout on the cart page. It collects the details and opens Shopify's last page with everything filled in."
+      },
+      {
+        "type": "checkbox",
+        "id": "own_checkout",
+        "label": "Use the Sahsih checkout page",
+        "default": true
       },
       {
         "type": "text",
         "id": "order_api",
         "label": "Order service address",
-        "info": "For example https://sahsih-orders.netlify.app/order"
+        "info": "Optional. With an order service, orders are placed without Shopify's last page. For example https://sahsih-orders.netlify.app/order"
       },
       {
         "type": "number",
         "id": "delivery_fee",
         "label": "Delivery fee in dollars",
+        "info": "Only used with an order service. Without one, the delivery price comes from Shopify.",
         "default": 4
       },
       {
         "type": "number",
         "id": "free_from",
         "label": "Free delivery from, in dollars",
-        "info": "Leave empty if delivery is never free."
+        "info": "Only used with an order service. Leave empty if delivery is never free."
       },
       {
         "type": "number",

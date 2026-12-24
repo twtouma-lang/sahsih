@@ -111,6 +111,8 @@
     "tax": "Tax",
     "total": "Total",
     "place": "Place order",
+    "go_on": "Continue",
+    "confirm_next": "You confirm your order on the next page.",
     "other": "Use the standard checkout instead",
     "terms_html": "By placing your order you agree to our <a href=\"{{ link }}\">terms</a>.",
     "done_title": "Order in.",
@@ -119,6 +121,9 @@
     "js": {
       "place": "Place order",
       "sending": "Placing your order",
+      "go_on": "Continue",
+      "opening": "One moment",
+      "next_page": "On the next page",
       "free": "Free",
       "free_left": "Add {{ amount }} more for free delivery.",
       "free_reached": "You have free delivery.",

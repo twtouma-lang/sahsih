@@ -10,7 +10,7 @@
       <ul class="cart-offers" data-cart-offers></ul>
       <p><span>{{ 'cart.subtotal' | t }}</span><strong data-subtotal></strong></p>
       <p class="cart-note">{% if cart.taxes_included %}{{ 'cart.shipping_note' | t }}{% else %}{{ 'cart.taxes_note' | t }}{% endif %}</p>
-      {%- if settings.order_api != blank -%}
+      {%- if settings.own_checkout and localization.country.iso_code == 'LB' -%}
         <a class="btn add" href="{{ routes.cart_url }}"><span>{{ 'cart.checkout' | t }}</span>{% render 'icon', name: 'arrow-right' %}</a>
       {%- else -%}
         <button class="btn add" type="submit" name="checkout"><span>{{ 'cart.checkout' | t }}</span>{% render 'icon', name: 'arrow-right' %}</button>
